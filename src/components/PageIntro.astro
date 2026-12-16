@@ -1,0 +1,31 @@
+---
+interface Props {
+  heading: string;
+  lead?: string;
+}
+const { heading, lead } = Astro.props;
+---
+
+<header>
+  <h1>{heading}</h1>
+  {lead && <p>{lead}</p>}
+</header>
+
+<style>
+  header {
+    padding: var(--s-64) var(--edge) var(--section);
+  }
+  h1 {
+    font: 600 var(--t-poster) / 0.86 var(--display);
+    margin-left: -0.015em;
+    white-space: pre-line;
+  }
+  p {
+    margin-top: var(--s-32);
+    font-size: var(--t-lead);
+    line-height: 1.4;
+    letter-spacing: -0.005em;
+    color: var(--ink-2);
+    max-width: 34ch;
+  }
+</style>

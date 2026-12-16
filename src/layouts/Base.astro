@@ -1,0 +1,68 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+interface Props {
+  title: string;
+  description: string;
+  footer?: boolean;
+  noindex?: boolean;
+}
+const { title, description, footer = true, noindex = false } = Astro.props;
+const og = Astro.site ? new URL('/images/og.png', Astro.site).href : '/images/og.png';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />}
+    <meta name="author" content="Sujal Bist" />
+    <meta name="theme-color" content="#FAFAF8" />
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="/brand/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/absans-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/galgo-600.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {Astro.site && <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />}
+    <meta property="og:site_name" content="Sthal" />
+    {/* Pages are fetched as you reach for their links, so they open at once. */}
+    <script is:inline type="speculationrules" set:html={JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*\\?*' } }] }, eagerness: 'moderate' }] })} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main"><slot /></main>
+    {footer && <Footer />}
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: var(--margin);
+    top: var(--s-8);
+    z-index: 20;
+    padding: var(--s-8) var(--s-16);
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: var(--r-control);
+    transform: translateY(-200%);
+  }
+  .skip:focus {
+    transform: none;
+  }
+</style>

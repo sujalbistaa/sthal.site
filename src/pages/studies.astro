@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import StudyTitle from '../components/StudyTitle.astro';
+import Button from '../components/Button.astro';
+import Curtailment from '../components/Curtailment.astro';
+import type { ComponentProps } from 'astro/types';
+import { frontmatter } from '../content/copy/studies.md';
+import { frontmatter as home } from '../content/copy/home.md';
+const c = frontmatter as unknown as {
+  title: string;
+  description: string;
+  heading: string;
+  lead: string;
+  action: string;
+  items: { slug: string; name: string; who: string; image?: { src: string; alt: string; caption: string }; question: string; contents: string[] }[];
+};
+const example = (home as unknown as { studies: { curtailment: ComponentProps<typeof Curtailment> } }).studies.curtailment;
+---
+
+<Base title={c.title} description={c.description}>
+  <PageIntro heading={c.heading} lead={c.lead} />
+  {c.items.map((s) => (
+    <section id={s.slug}>
+      <StudyTitle name={s.name} as="h2" />
+      {s.slug === 'curtailment-assessment' && <div class="play"><Curtailment {...example} /></div>}
+      {s.image && (
+        <figure>
+          <img src={s.image.src} srcset={`${s.image.src.replace('.webp', '-1000.webp')} 1000w, ${s.image.src} 2000w`} sizes="100vw" alt={s.image.alt} width="1600" height="900" loading="lazy" decoding="async" />
+          <figcaption>{s.image.caption}</figcaption>
+        </figure>
+      )}
+      <p class="who">{s.who}</p>
+      <div class="body">
+        <p class="question">{s.question}</p>
+        <ul>{s.contents.map((t) => <li>{t}</li>)}</ul>
+        <Button href={`/request?study=${s.slug}`} quiet>{c.action}</Button>
+      </div>
+    </section>
+  ))}
+</Base>
+
+<style>
+  section {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--s-32) var(--gutter);
+    padding: var(--s-96) var(--edge) var(--section);
+    --rule-ink: var(--hairline);
+    scroll-margin-top: var(--s-24);
+  }
+  :where(section > *) {
+    grid-column: 1 / -1;
+  }
+  /* Each study keeps the room it has on the home page. */
+  section:nth-of-type(2) {
+    --rule-ink: rgb(0 0 0 / 0.2);
+    background: var(--surface);
+  }
+  section:nth-of-type(3) {
+    --rule-ink: rgb(0 0 0 / 0.25);
+    --accent: var(--ink);
+    background: var(--stone);
+  }
+  .play {
+    margin-bottom: var(--s-48);
+  }
+  figure {
+    margin-inline: calc(var(--edge) * -1);
+  }
+  figure img {
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    margin-top: var(--s-12);
+    padding-inline: var(--edge);
+    font-size: var(--t-small);
+    line-height: 1.5;
+  }
+  .who {
+    max-width: 28ch;
+  }
+  .question {
+    font-size: var(--t-h2);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  ul {
+    margin-block: var(--s-48) var(--s-24);
+  }
+  li {
+    padding-block: var(--s-12);
+    border-top: var(--rule) solid var(--rule-ink);
+  }
+  @media (min-width: 64rem) {
+    .who {
+      grid-column: 1 / 5;
+    }
+    .body {
+      grid-column: 5 / 12;
+    }
+  }
+</style>

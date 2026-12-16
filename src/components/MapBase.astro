@@ -1,0 +1,56 @@
+---
+/** Nepal's outline and rivers as one reusable symbol. Render once per page. */
+import geo from '../data/map-geometry.json';
+/** The same line in steps instead of positions, a third fewer bytes. Counted in tenths, so nothing drifts. */
+const steps = (d: string) => {
+  let [x, y] = [0, 0];
+  let before = '';
+  return d.replace(/([MLZ]?)(-?[\d.]+)?[ ,]?(-?[\d.]+)?/g, (all, cmd: string, a?: string, b?: string) => {
+    if (cmd === 'Z') return ((before = 'Z'), 'z');
+    if (a === undefined || b === undefined) return all;
+    const [nx, ny] = [Math.round(+a * 10), Math.round(+b * 10)];
+    const say = (n: number) => String(n / 10).replace(/^(-?)0\./, '$1.');
+    const [dx, dy] = cmd === 'M' ? [say(nx), say(ny)] : [say(nx - x), say(ny - y)];
+    const lead = cmd === 'M' ? 'M' : before === 'l' ? (dx.startsWith('-') ? '' : ' ') : 'l';
+    [x, y] = [nx, ny];
+    before = cmd === 'M' ? 'M' : 'l';
+    return `${lead}${dx}${dy.startsWith('-') ? '' : ' '}${dy}`;
+  });
+};
+---
+
+<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+  <symbol id="nepal" viewBox={`0 0 ${geo.width} ${geo.height}`}>
+    <path class="land" d={steps(geo.outline)}></path>
+    {geo.rivers.map((r) => <path class={`river r${r.rank}`} d={steps(r.d)} />)}
+  </symbol>
+</svg>
+
+<style>
+  .defs {
+    position: absolute;
+  }
+  .land {
+    fill: var(--map-land, var(--surface));
+    stroke: var(--map-edge, var(--hairline));
+    stroke-width: 1;
+  }
+  .river {
+    fill: none;
+    stroke: var(--map-river, var(--data-3));
+    stroke-linejoin: round;
+  }
+  .r1 {
+    stroke-width: 1.3;
+  }
+  .r2 {
+    stroke-width: 0.9;
+  }
+  .r3 {
+    stroke-width: 0.6;
+  }
+  .r4 {
+    stroke-width: 0.35;
+    stroke-opacity: 0.7;
+  }
+</style>

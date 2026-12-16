@@ -1,0 +1,423 @@
+---
+/**
+ * One plant's year against the most the grid will take. Pull the line and read what is cut.
+ * The band underneath is the same energy, area for area, as one steady buyer would take it.
+ */
+import { plants } from '../lib/plants';
+import { monthly, hours } from '../content/sources';
+import SourceNote from './SourceNote.astro';
+interface Props {
+  plant: string;
+  limit: string;
+  short: string;
+  cut: string;
+  band: string;
+  result: string;
+  none: string;
+  caption: string;
+}
+const { plant, limit, short, cut, band, result, none, caption } = Astro.props;
+const PLANT = 20;
+const LIMIT = 0.45;
+// Private plants share one modelled shape: the group's monthly average over its capacity.
+const p = plants.find((f) => f.properties.owner === 'Private' && f.properties.output_basis === 'modelled')!.properties;
+const share = p.monthly_output_mw.map((m) => +(m / p.capacity_mw).toFixed(4));
+---
+
+<div class="year" data-year={JSON.stringify({ share, hours, limit: LIMIT, plant: PLANT, result, none })}>
+  <div class="top">
+    <div class="plant">
+      <label for="plant">{plant}</label>
+      <output for="plant" data-plant>{PLANT} MW</output>
+      <input id="plant" type="range" min="1" max="100" step="1" value={PLANT} />
+    </div>
+    <p class="key"><i></i>{cut}</p>
+  </div>
+
+  <div class="chart" data-chart>
+    {monthly.map((m) => <div class="month"><span class="kept" /><span class="cut" /><b data-loss /><span class="name" aria-hidden="true"><span>{m.short}</span><span>{m.name}</span></span></div>)}
+    <div class="line" role="slider" tabindex="0" aria-label={limit} aria-valuemin="0" aria-valuemax={PLANT} aria-valuenow={LIMIT * PLANT} data-line>
+      <span class="tag"><span>{short}</span> <b data-limit>{LIMIT * PLANT} MW</b></span>
+    </div>
+  </div>
+
+  <div class="buyer" data-buyer aria-hidden="true">
+    <div class="band" data-band><span data-steady></span></div>
+  </div>
+  <p class="same" aria-hidden="true">{band}</p>
+
+  <p class="result" aria-live="polite" data-result></p>
+  <div class="fine">
+    <p>{caption}</p>
+    <SourceNote id="nea-annual-2026" page="p. 166" />
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-year]').forEach((root) => {
+    const d = JSON.parse(root.dataset.year!) as { share: number[]; hours: number[]; limit: number; plant: number; result: string; none: string };
+    const get = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const chart = get('[data-chart]');
+    const line = get('[data-line]');
+    const input = get<HTMLInputElement>('input');
+    const months = [...chart.querySelectorAll<HTMLElement>('.month')].map((el) => ({
+      el,
+      kept: el.querySelector<HTMLElement>('.kept')!,
+      cut: el.querySelector<HTMLElement>('.cut')!,
+      loss: el.querySelector<HTMLElement>('b')!,
+    }));
+    /** Share of capacity at the top of the chart. */
+    const TOP = 0.78;
+    const pc = (v: number) => `${((v / TOP) * 100).toFixed(3)}%`;
+    const one = (n: number) => (n >= 100 ? String(Math.round(n)) : n.toFixed(1));
+    const tidy = (n: number) => String(+n.toFixed(1));
+    let limit = d.limit;
+    let rise = 1;
+    let gather = 1;
+
+    const draw = (at = limit) => {
+      const mw = input.valueAsNumber;
+      let mwh = 0;
+      let h = 0;
+      let n = 0;
+      d.share.forEach((s, i) => {
+        const m = months[i]!;
+        const now = s * rise;
+        const over = Math.max(0, now - at);
+        const gwh = (over * mw * d.hours[i]!) / 1000;
+        m.kept.style.height = pc(Math.min(now, at));
+        m.cut.style.height = pc(over);
+        m.cut.style.bottom = pc(at);
+        m.loss.style.bottom = pc(now);
+        m.loss.textContent = gwh >= 0.05 ? one(gwh) : '';
+        if (over <= 0.0005) return;
+        mwh += over * mw * d.hours[i]!;
+        h += d.hours[i]!;
+        n++;
+      });
+      const steady = h ? mwh / h : 0;
+      line.style.bottom = pc(at);
+      const cap = `${tidy(at * mw)} MW`;
+      get('[data-limit]').textContent = cap;
+      get('[data-plant]').textContent = `${mw} MW`;
+      line.setAttribute('aria-valuemax', tidy(TOP * mw));
+      line.setAttribute('aria-valuenow', tidy(at * mw));
+      line.setAttribute('aria-valuetext', cap);
+      input.setAttribute('aria-valuetext', `${mw} MW`);
+      input.style.setProperty('--at', String((mw - 1) / 99));
+      // Same scale as the months above it: the two amber areas are equal.
+      const band = get('[data-band]');
+      band.style.width = `${((n / 12) * 100 * gather).toFixed(3)}%`;
+      band.style.height = `calc(var(--tall) * ${(steady / mw / TOP).toFixed(5)})`;
+      get('[data-steady]').textContent = gather > 0.98 && n > 1 ? `${one(steady)} MW` : '';
+    };
+    const say = () => {
+      const mw = input.valueAsNumber;
+      let mwh = 0;
+      let h = 0;
+      let n = 0;
+      d.share.forEach((s, i) => {
+        if (s - limit <= 0.0005) return;
+        mwh += (s - limit) * mw * d.hours[i]!;
+        h += d.hours[i]!;
+        n++;
+      });
+      get('[data-result]').textContent = (n ? d.result : d.none)
+        .replace('{limit}', `${tidy(limit * mw)}\u00a0MW`)
+        .replace('{gwh}', `${one(mwh / 1000)}\u00a0GWh`)
+        .replace('{mw}', `${one(h ? mwh / h : 0)}\u00a0MW`)
+        .replace('{n}', n === 1 ? '1 month' : n === 12 ? 'the whole year' : `${n}\u00a0months`);
+    };
+
+    let touched = false;
+    const set = (v: number) => {
+      touched = true;
+      rise = gather = 1;
+      limit = Math.min(Math.max(v, 0), TOP - 0.02);
+      draw();
+      say();
+    };
+    input.addEventListener('input', () => {
+      touched = true;
+      rise = gather = 1;
+      draw();
+      say();
+    });
+    line.addEventListener('pointerdown', (e) => {
+      line.setPointerCapture(e.pointerId);
+      const box = chart.getBoundingClientRect();
+      const move = (m: PointerEvent) => set(((box.bottom - m.clientY) / box.height) * TOP);
+      line.addEventListener('pointermove', move);
+      const done = () => line.removeEventListener('pointermove', move);
+      line.addEventListener('pointerup', done, { once: true });
+      line.addEventListener('pointercancel', done, { once: true });
+    });
+    line.addEventListener('keydown', (e) => {
+      const step = { ArrowUp: 0.01, ArrowRight: 0.01, ArrowDown: -0.01, ArrowLeft: -0.01, PageUp: 0.1, PageDown: -0.1, Home: -1, End: 1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      set(limit + step);
+    });
+    say();
+    draw();
+
+    // Once, when first seen: the year fills, the limit comes down, the cut is gathered up.
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ease = (a: number, b: number, t: number) => {
+      const x = Math.min(Math.max((t - a) / (b - a), 0), 1);
+      return 1 - (1 - x) ** 4;
+    };
+    rise = gather = 0;
+    draw(TOP - 0.02);
+    new IntersectionObserver(
+      ([e], io) => {
+        if (!e?.isIntersecting) return;
+        io.disconnect();
+        const t0 = performance.now();
+        const frame = (now: number) => {
+          if (touched) return;
+          const t = now - t0;
+          rise = ease(0, 900, t);
+          gather = ease(1900, 2800, t);
+          draw(TOP - 0.02 + (limit - TOP + 0.02) * ease(800, 2000, t));
+          if (t < 2800) requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+      },
+      { threshold: 0.5 },
+    ).observe(chart);
+  });
+</script>
+
+<style>
+  .year {
+    --tall: clamp(17rem, 46svh, 27rem);
+    --amber: var(--marigold);
+    font-variant-numeric: tabular-nums;
+  }
+  .top {
+    display: grid;
+    gap: var(--s-16) var(--gutter);
+    align-items: end;
+  }
+  .plant {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+  }
+  input {
+    grid-column: 1 / -1;
+    appearance: none;
+    width: 100%;
+    height: var(--target);
+    background: none;
+    cursor: ew-resize;
+  }
+  input::-webkit-slider-runnable-track {
+    height: 2px;
+    background: linear-gradient(var(--ink) 0 0) 0 / calc(var(--at, 0.19) * 100%) 100% no-repeat rgb(0 0 0 / 0.16);
+  }
+  input::-moz-range-track {
+    height: 2px;
+    background: rgb(0 0 0 / 0.16);
+  }
+  input::-moz-range-progress {
+    height: 2px;
+    background: var(--ink);
+  }
+  input::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--s-24);
+    height: var(--s-24);
+    margin-top: -0.6875rem;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  input::-moz-range-thumb {
+    width: var(--s-24);
+    height: var(--s-24);
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  .key {
+    font-size: var(--t-small);
+    line-height: 1.5;
+  }
+  .key i {
+    display: inline-block;
+    width: 0.75em;
+    height: 0.75em;
+    margin-right: 0.5em;
+    background: var(--amber);
+  }
+
+  .chart {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    height: var(--tall);
+    margin-top: var(--s-32);
+    border-bottom: 1px solid var(--ink);
+  }
+  .month {
+    position: relative;
+    margin-right: 2px;
+  }
+  .month:nth-child(12) {
+    margin-right: 0;
+  }
+  .kept,
+  .cut {
+    position: absolute;
+    inset: auto 0 0;
+  }
+  .kept {
+    background: var(--accent);
+  }
+  .cut {
+    background: var(--amber);
+  }
+  .month b {
+    position: absolute;
+    left: 0;
+    right: 0;
+    padding-bottom: var(--s-4);
+    font-size: min(var(--t-small), 3.1vw);
+    font-weight: 400;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .name {
+    position: absolute;
+    top: calc(100% + var(--s-8));
+    left: 0;
+    right: 0;
+    font-size: min(var(--t-small), 3.1vw);
+    line-height: 1.3;
+    text-align: center;
+  }
+  .name span:last-child {
+    display: none;
+  }
+
+  .line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: var(--target);
+    margin-bottom: calc(var(--target) / -2);
+    cursor: ns-resize;
+    touch-action: none;
+    user-select: none;
+  }
+  .line::before {
+    content: '';
+    position: absolute;
+    inset: calc(50% - 1px) 0 auto;
+    height: 2px;
+    background: var(--ink);
+  }
+  .tag {
+    position: absolute;
+    top: 50%;
+    left: 54.2%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.5em 0.9em;
+    border-radius: var(--r-control);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--t-small);
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .tag b {
+    font-weight: 400;
+    color: var(--amber);
+  }
+
+  /* Up and down: the line can be pulled. */
+  .tag::before {
+    content: '';
+    width: 0.625rem;
+    height: 1rem;
+    margin-right: 0.15em;
+    background: currentColor;
+    clip-path: polygon(50% 0, 100% 37.5%, 0 37.5%, 50% 0, 50% 100%, 0 62.5%, 100% 62.5%, 50% 100%);
+  }
+  .line:hover::before {
+    height: 3px;
+  }
+
+  /* Room for an ordinary cut, so the words below stay put while the line moves. */
+  .buyer {
+    min-height: calc(var(--tall) * 0.27);
+    display: flex;
+    align-items: end;
+    margin-top: var(--s-64);
+  }
+  .band {
+    display: grid;
+    place-items: center start;
+    overflow: hidden;
+    padding-left: var(--s-16);
+    background: var(--amber);
+    font: 600 var(--t-wall) / 0.8 var(--display);
+    white-space: nowrap;
+  }
+  .same {
+    margin-top: var(--s-8);
+    font-size: var(--t-small);
+    line-height: 1.5;
+  }
+  .result {
+    margin-top: var(--s-48);
+    max-width: 25em;
+    min-height: 2lh;
+    font-size: var(--t-h2);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .fine {
+    margin-top: var(--s-24);
+    max-width: 62ch;
+    font-size: var(--t-small);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  @media (max-width: 47.99rem) {
+    .result {
+      min-height: 5lh;
+    }
+  }
+  @media (min-width: 64rem) {
+    .top {
+      grid-template-columns: repeat(12, 1fr);
+    }
+    .plant {
+      grid-column: 1 / 6;
+    }
+    .key {
+      grid-column: 7 / -1;
+      padding-bottom: 0.6rem;
+    }
+    .month {
+      margin-right: 3px;
+    }
+    .name span:first-child {
+      display: none;
+    }
+    .name span:last-child {
+      display: inline;
+    }
+  }
+  @media (scripting: none) {
+    .year > :not(.fine) {
+      display: none;
+    }
+  }
+</style>

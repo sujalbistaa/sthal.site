@@ -1,0 +1,47 @@
+---
+/** A study's name, set as large as its line allows. */
+interface Props {
+  name: string;
+  href?: string;
+  as?: 'h2' | 'h3';
+}
+const { name, href, as: Tag = 'h3' } = Astro.props;
+// Advance widths of the display face, in ems: what fills a line exactly.
+const FIT: Record<string, number> = { 'Site Shortlist': 2.288, 'Curtailment Assessment': 4.25, 'Lender Risk Report': 3.384 };
+const Inner = href ? 'a' : 'span';
+---
+
+<Tag class="title" style={`--fit:${FIT[name] ?? 4.25}`}>
+  <Inner href={href}>{name.split(' ').map((w) => <Fragment><span>{w}</span>{' '}</Fragment>)}</Inner>
+</Tag>
+
+<style>
+  .title {
+    grid-column: 1 / -1;
+    min-width: 0;
+    container-type: inline-size;
+    font: 600 1rem / 0.8 var(--display);
+  }
+  .title > * {
+    display: block;
+    /* On a phone every word gets a line; "Assessment" is the longest. */
+    font-size: calc(100cqi / 2.1);
+  }
+  .title span span,
+  .title a span {
+    display: block;
+  }
+  a:hover {
+    color: var(--accent);
+  }
+  @media (min-width: 48rem) {
+    .title > * {
+      font-size: min(calc(98.5cqi / var(--fit)), 50svh);
+      white-space: nowrap;
+    }
+    .title span span,
+    .title a span {
+      display: inline;
+    }
+  }
+</style>

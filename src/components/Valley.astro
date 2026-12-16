@@ -1,0 +1,446 @@
+---
+/**
+ * The six scoring questions, asked while flying up the Trishuli valley.
+ * Without scripts, WebGL or motion it is the same six questions over six stills.
+ */
+import { plants, mw } from '../lib/plants';
+import { monthly, num, type SourceId } from '../content/sources';
+import SourceNote from './SourceNote.astro';
+interface Props {
+  title: string;
+  intro: string;
+  ground: string;
+  jump: string;
+  end: string[];
+  factors: { name: string; text: string; fact: string; source?: SourceId }[];
+}
+const { title, intro, ground, jump, end, factors } = Astro.props;
+const [wet, dry] = [monthly[11]!.generated, monthly[7]!.generated];
+const fill = (s: string) => s.replace('{wet}', num(wet)).replace('{dry}', num(dry)).replace('{total}', String(plants.length));
+const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id) => plants.find((p) => p.properties.id === id)!.properties);
+---
+
+<section class="valley" id="score" data-valley data-fill={(dry / wet).toFixed(3)} style={`--fill:${(dry / wet).toFixed(3)}`} data-at="0" aria-labelledby="score-title">
+  <div class="pin">
+    <canvas aria-hidden="true"></canvas>
+    <div class="pins" aria-hidden="true">
+      {pins.map((p) => <p data-pin={p.id} class:list={{ left: p.id === 'chilime' }}><span>{p.name}<b>{mw(p.capacity_mw)} MW</b></span></p>)}
+    </div>
+    <nav class="climb" aria-label="Six questions">
+      <ol>
+        {factors.map((f, i) => <li><button type="button" data-mark={i + 1}><span class="hidden-visually">{f.name}</span><i aria-hidden="true">{i + 1}</i></button></li>)}
+      </ol>
+    </nav>
+  </div>
+
+  <div class="stops">
+    <div class="stop intro" data-stop>
+      <h2 id="score-title">{title}</h2>
+      <div class="words"><p class="say"><span>{intro}</span></p><p class="jump"><a href="#found">{jump}</a></p></div>
+    </div>
+    <ol>
+      {factors.map((f, i) => (
+        <li class="stop" data-stop>
+          <picture>
+            <source media="(max-aspect-ratio: 1/1)" srcset={`/images/valley-${i + 1}-tall.webp`} width="780" height="1688" />
+            <img src={`/images/valley-${i + 1}.webp`} alt="" width="1600" height="1000" loading="lazy" decoding="async" />
+          </picture>
+          <h3>{f.name}</h3>
+          <div class="words">
+            <p class="say"><span>{f.text}</span></p>
+            <p class="fact"><span>{fill(f.fact)}</span></p>
+            {f.source && <SourceNote id={f.source} />}
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="stop end" data-stop>
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset="/images/valley-7-tall.webp" width="780" height="1688" />
+        <img src="/images/valley-7.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async" />
+      </picture>
+      <div class="words"><p class="big">{end.map((l) => <span>{fill(l)} </span>)}</p><p class="note">{ground}</p><SourceNote id="sentinel" /><SourceNote id="dem" /></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-valley]');
+  const canvas = root?.querySelector('canvas');
+  if (root && canvas && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const still = () => root.classList.add('still');
+    const line = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    // A few megabytes of valley are not worth a slow or metered line. The photographs say the same.
+    if (line?.saveData || /2g|3g/.test(line?.effectiveType ?? '')) still();
+    else
+      new IntersectionObserver(
+        ([e], io) => {
+          if (!e?.isIntersecting) return;
+          io.disconnect();
+          import('../islands/valley').then((m) => m.start(root, canvas)).catch((e) => (console.error(e), still()));
+          // Too slow, and nobody is looking yet: settle for the photographs.
+          setTimeout(() => {
+            const { top, bottom } = root.getBoundingClientRect();
+            if (!root.classList.contains('live') && (top > innerHeight || bottom < 0)) still();
+          }, 12000);
+        },
+        { rootMargin: '250% 0px' },
+      ).observe(root);
+    const go = (i: number) => {
+      const top = root.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: top + ((root.offsetHeight - innerHeight) * i) / 7 });
+    };
+    // Tabbing to a source takes you to the question it belongs to.
+    root.querySelectorAll<HTMLElement>('[data-stop]').forEach((s, i) =>
+      s.addEventListener('focusin', () => {
+        if (!s.classList.contains('on') && !root.classList.contains('still')) go(i);
+      }),
+    );
+    root.querySelectorAll<HTMLElement>('[data-mark]').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.mark))));
+  }
+</script>
+
+<style>
+  .valley {
+    position: relative;
+    background: var(--night);
+    color: #fff;
+  }
+  .pin {
+    display: none;
+  }
+  h2,
+  h3 {
+    font: 600 var(--t-poster) / 0.86 var(--display);
+  }
+  .say {
+    font-size: var(--t-say);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    max-width: 19em;
+  }
+  .fact {
+    max-width: 31em;
+    margin-top: var(--s-16);
+  }
+  .big {
+    font: 600 var(--t-poster) / 0.86 var(--display);
+    max-width: 2.9em;
+  }
+  .big span {
+    display: block;
+  }
+  .note {
+    margin-top: var(--s-24);
+    max-width: 25em;
+  }
+  .jump {
+    margin-top: var(--s-16);
+  }
+
+  /* Stills: six photographs of the same valley, one to a screen */
+  .stop {
+    position: relative;
+    display: grid;
+    align-content: space-between;
+    gap: 34svh;
+    padding: var(--s-64) var(--edge) var(--s-48);
+    isolation: isolate;
+  }
+  .stop:not(.intro) {
+    min-height: 100svh;
+  }
+  .stop.end {
+    align-content: end;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .stop.end {
+      padding-top: 72svh;
+    }
+    .stop.end img {
+      height: auto;
+      aspect-ratio: 780 / 1688;
+    }
+  }
+  .stop.intro {
+    gap: var(--s-32);
+  }
+  .stop img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  picture {
+    display: contents;
+  }
+  source {
+    display: none;
+  }
+  /* The last words are filled only as far as February's output. */
+  li.stop:last-child h3 {
+    width: fit-content;
+    color: transparent;
+    -webkit-text-stroke: 1.5px #fff;
+    background: linear-gradient(to top, #fff calc(var(--fill) * 72% + 14%), transparent 0) text;
+  }
+  li.stop::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+    height: 75%;
+    background: var(--dusk);
+  }
+  .valley {
+    /* Ground dark enough to read white type on, and never a visible edge. */
+    --dusk: linear-gradient(to top, rgb(4 8 12 / 0.82), rgb(4 8 12 / 0.66) 30%, rgb(4 8 12 / 0.28) 65%, rgb(4 8 12 / 0));
+    --corner: radial-gradient(100% 100% at 0 100%, rgb(4 8 12 / 0.88), rgb(4 8 12 / 0.72) 35%, rgb(4 8 12 / 0.28) 70%, rgb(4 8 12 / 0) 100%);
+  }
+
+  /* The flight */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .valley:not(.still) {
+      height: calc(100svh * 11.5);
+    }
+    .valley:not(.still) .pin {
+      display: block;
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: pan-y;
+      opacity: 0;
+      transition: opacity 1.2s var(--ease-out);
+    }
+    .live canvas {
+      opacity: 1;
+    }
+    /* The opening frame, until the valley itself is ready */
+    .pin {
+      background: url('/images/valley-0.webp') 50% / cover;
+    }
+    @media (max-aspect-ratio: 1/1) {
+      .pin {
+        background-image: url('/images/valley-0-tall.webp');
+      }
+    }
+    .valley:not(.live) .stop.intro {
+      opacity: 1;
+    }
+    .pin::after {
+      content: '';
+      position: absolute;
+      inset: auto auto 0 0;
+      width: 80%;
+      height: 56%;
+      background: var(--corner);
+      transition: opacity var(--d-4) var(--ease-out);
+    }
+    .valley:is(.moving, .whole) .pin::after {
+      opacity: 0;
+    }
+    .climb {
+      position: absolute;
+      z-index: 1;
+      inset: 50% calc(var(--margin) - 1rem) auto auto;
+      translate: 0 -50%;
+      transition: opacity var(--d-3);
+    }
+    /* One is at the bottom: the questions are asked going upstream. */
+    .climb ol {
+      display: flex;
+      flex-direction: column-reverse;
+    }
+    .climb button {
+      display: grid;
+      place-items: center;
+      width: var(--s-48);
+      height: var(--s-48);
+      color: #fff;
+    }
+    .climb i {
+      font: 600 1.875rem / 1 var(--display);
+      transition: scale var(--d-3) var(--ease-out);
+    }
+    .climb button:hover i {
+      scale: 1.35;
+    }
+    .climb [aria-current] i {
+      scale: 2.2;
+    }
+    .valley:is(.moving, .whole, :not(.live)) .climb {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .pins {
+      font-size: clamp(0.9375rem, 0.85rem + 0.35vw, 1.1875rem);
+      position: absolute;
+      inset: 0;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--d-3);
+    }
+    .valley.whole .pins {
+      visibility: visible;
+      opacity: 1;
+    }
+    .pins p {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+    }
+    /* A thread up from the powerhouse to its name */
+    .pins p::before {
+      content: '';
+      position: absolute;
+      left: -0.5px;
+      bottom: 0;
+      width: 1px;
+      height: 3.5rem;
+      background: #fff;
+    }
+    .pins p::after {
+      content: '';
+      position: absolute;
+      inset: -4px auto auto -4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff;
+    }
+    .pins span {
+      position: absolute;
+      left: 0.6rem;
+      bottom: 2.6rem;
+      white-space: nowrap;
+      line-height: 1.15;
+      text-shadow: 0 0 3px rgb(0 0 0 / 0.9), 0 0 8px rgb(0 0 0 / 0.9), 0 0 20px rgb(0 0 0 / 0.8);
+    }
+    .pins .left span {
+      left: auto;
+      right: 0.6rem;
+      text-align: right;
+    }
+    .pins b {
+      display: block;
+      font-weight: 400;
+    }
+    .valley:not(.still) .stops {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      margin-top: -100svh;
+      pointer-events: none;
+    }
+    .valley:not(.still) .stop {
+      position: absolute;
+      inset: auto 0 0;
+      display: block;
+      min-height: 0;
+      padding: 0 calc(var(--margin) + 4rem) max(var(--s-48), env(safe-area-inset-bottom)) var(--margin);
+      opacity: 0;
+      transition: opacity var(--d-2);
+    }
+    .valley.live:not(.still, .moving) .stop.on {
+      z-index: 1;
+      opacity: 1;
+      transition: opacity var(--d-4) 120ms;
+    }
+    .valley.live:not(.still, .moving) .stop.on .words {
+      pointer-events: auto;
+    }
+    .valley:not(.still) .words {
+      width: fit-content;
+    }
+    .valley:not(.still) .stop picture,
+    .valley:not(.still) .stop::before {
+      display: none;
+    }
+    .valley:not(.still) .stop.end {
+      inset: 0 auto 0 0;
+      display: grid;
+      align-content: center;
+      padding-right: 0;
+    }
+    /* The headings stand in the valley. Screen readers still get them here. */
+    .valley:not(.still) :is(h2, h3) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    /* A phone on its side: words left, valley right. */
+    @media (max-height: 30rem) and (min-aspect-ratio: 1/1) {
+      .valley:not(.still) .stop {
+        max-width: 46vw;
+        padding: 0 0 var(--s-16) max(var(--margin), env(safe-area-inset-left));
+      }
+      .pin::after {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(to right, rgb(4 8 12 / 0.8), rgb(4 8 12 / 0.5) 40%, transparent 70%);
+      }
+      .valley:not(.still) .say {
+        font-size: 1.25rem;
+      }
+      .valley:not(.still) :is(.fact, .note, .jump, .words :global(.source)) {
+        margin-top: var(--s-8);
+        font-size: 0.9375rem;
+        line-height: 1.35;
+      }
+      .big {
+        font-size: 3.5rem;
+      }
+      .climb {
+        display: none;
+      }
+    }
+    @media (max-aspect-ratio: 1/1) {
+      .pin::after {
+        width: 100%;
+        height: 72%;
+        background: var(--dusk);
+      }
+      .valley:not(.still) .stop {
+        padding-right: var(--margin);
+      }
+      .climb {
+        display: none;
+      }
+      .valley:not(.still) .fact {
+        margin-top: var(--s-12);
+        font-size: var(--t-small);
+      }
+      .valley:not(.still) .words :global(.source) {
+        margin-top: var(--s-8);
+        font-size: var(--t-small);
+      }
+      .valley:not(.still) .stop.end {
+        inset: auto 0 0;
+        padding-right: var(--margin);
+      }
+      .big,
+      .valley:not(.still) .note {
+        max-width: none;
+      }
+      .valley:not(.still) .note {
+        margin-top: var(--s-16);
+        font-size: var(--t-small);
+        line-height: 1.4;
+      }
+    }
+  }
+</style>

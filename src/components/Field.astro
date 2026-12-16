@@ -1,0 +1,61 @@
+---
+interface Props {
+  name: string;
+  label: string;
+  type?: 'text' | 'email' | 'textarea' | 'select';
+  options?: readonly (readonly [string, string])[];
+  required?: boolean;
+  autocomplete?: astroHTML.JSX.InputHTMLAttributes['autocomplete'];
+  error?: string;
+}
+const { name, label, type = 'text', options = [], required = false, autocomplete, error } = Astro.props;
+const shared = { id: name, name, required, 'aria-describedby': error ? `${name}-error` : undefined };
+---
+
+<div class="field">
+  <label for={name}>{label}{!required && <span> Optional</span>}</label>
+  {type === 'textarea' && <textarea {...shared} rows="5" />}
+  {type === 'select' && <select {...shared}>{options.map(([v, t]) => <option value={v}>{t}</option>)}</select>}
+  {(type === 'text' || type === 'email') && <input {...shared} type={type} autocomplete={autocomplete} />}
+  {error && <p class="error" id={`${name}-error`} data-message={error} role="alert"></p>}
+</div>
+
+<style>
+  label {
+    display: block;
+    margin-bottom: var(--s-8);
+    font-size: var(--t-small);
+    line-height: 1.5;
+    font-weight: 500;
+  }
+  label span {
+    font-weight: 400;
+    color: var(--ink-3);
+  }
+  input,
+  select,
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: var(--s-48);
+    padding: var(--s-12) var(--s-16);
+    border: 1px solid var(--ink-3);
+    border-radius: var(--r-control);
+    background: var(--paper);
+    line-height: 1.4;
+  }
+  textarea {
+    resize: vertical;
+  }
+  [aria-invalid='true'] {
+    border-color: var(--risk);
+  }
+  .error {
+    color: var(--risk);
+    font-size: var(--t-small);
+    line-height: 1.5;
+  }
+  .error:not(:empty) {
+    margin-top: var(--s-8);
+  }
+</style>

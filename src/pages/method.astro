@@ -1,0 +1,152 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { sources, type SourceId } from '../content/sources';
+import { plants } from '../lib/plants';
+import { frontmatter } from '../content/copy/method.md';
+interface Block {
+  text: string;
+  source?: SourceId;
+}
+const c = frontmatter as unknown as {
+  title: string;
+  description: string;
+  heading: string;
+  lead: string;
+  sections: { title: string; blocks: Block[] }[];
+  factors: { title: string; intro: string; items: { name: string; text: string; source?: SourceId }[] };
+  limits: { title: string; items: string[] };
+  updates: { title: string; text: string };
+  sourcesTitle: string;
+};
+const ids = Object.keys(sources) as SourceId[];
+const ref = (id: SourceId) => ids.indexOf(id) + 1;
+const measured = plants.filter((p) => p.properties.output_basis === 'measured').length;
+const fill = (t: string) => t.replace('{plants}', String(plants.length)).replace('{measured}', String(measured)).replace('{modelled}', String(plants.length - measured));
+---
+
+<Base title={c.title} description={c.description}>
+  <PageIntro heading={c.heading} lead={c.lead} />
+  <article>
+    {c.sections.map((s) => (
+      <section>
+        <h2>{s.title}</h2>
+        {s.blocks.map((b) => <p>{fill(b.text)}{b.source && <sup><a href={`#source-${b.source}`} aria-label={`Source ${ref(b.source)}`}>{ref(b.source)}</a></sup>}</p>)}
+      </section>
+    ))}
+    <section>
+      <h2>{c.factors.title}</h2>
+      <p>{c.factors.intro}</p>
+      <dl>
+        {c.factors.items.map((f, i) => (
+          <div>
+            <dt><span aria-hidden="true">{i + 1}</span>{f.name}</dt>
+            <dd>{f.text}{f.source && <sup><a href={`#source-${f.source}`} aria-label={`Source ${ref(f.source)}`}>{ref(f.source)}</a></sup>}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+    <section>
+      <h2>{c.limits.title}</h2>
+      <ul>{c.limits.items.map((t) => <li>{t}</li>)}</ul>
+    </section>
+    <section>
+      <h2>{c.updates.title}</h2>
+      <p>{c.updates.text}</p>
+    </section>
+    <section id="sources">
+      <h2>{c.sourcesTitle}</h2>
+      <ol>
+        {ids.map((id, i) => (
+          <li id={`source-${id}`}>
+            <span aria-hidden="true">{i + 1}</span>
+            <p><a href={sources[id].url}>{sources[id].title}</a><br />{sources[id].publisher}, {sources[id].date}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </article>
+</Base>
+
+<style>
+  article {
+    padding: 0 var(--edge) var(--section);
+  }
+  section {
+    max-width: 64ch;
+    margin-bottom: var(--s-96);
+    scroll-margin-top: var(--s-48);
+  }
+  h2 {
+    font: 600 var(--t-wall) / 0.9 var(--display);
+    margin-bottom: var(--s-24);
+  }
+  section > p + p {
+    margin-top: var(--s-24);
+  }
+  sup {
+    font-size: var(--t-caption);
+    line-height: 0;
+    vertical-align: 0.45em;
+    margin-left: -0.15em;
+  }
+  sup a {
+    padding: var(--s-4);
+    color: var(--accent);
+  }
+  dl,
+  ul,
+  ol {
+    margin-top: var(--s-32);
+  }
+  dl div,
+  ul li,
+  ol li {
+    padding-block: var(--s-16);
+    border-top: var(--rule) solid var(--hairline);
+  }
+  dt {
+    font-weight: 500;
+  }
+  dt span,
+  ol li > span {
+    display: inline-block;
+    width: var(--s-32);
+    font-size: var(--t-caption);
+    line-height: 1.4;
+    color: var(--ink-3);
+  }
+  dd {
+    padding-left: var(--s-32);
+    color: var(--ink-2);
+  }
+  ul li {
+    color: var(--ink-2);
+  }
+  ol li {
+    display: grid;
+    grid-template-columns: var(--s-32) 1fr;
+    align-items: baseline;
+    font-size: var(--t-small);
+    line-height: 1.5;
+    color: var(--ink-3);
+    scroll-margin-top: var(--s-96);
+  }
+  ol li:target {
+    border-top-color: var(--accent);
+  }
+  ol a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--hairline);
+    text-underline-offset: 0.2em;
+  }
+  ol a:hover {
+    color: var(--accent);
+  }
+  @media (min-width: 64rem) {
+    article {
+      padding-left: calc(var(--edge) + (min(var(--content), 100vw - 2 * var(--margin)) + var(--gutter)) / 3);
+    }
+  }
+</style>

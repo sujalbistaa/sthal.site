@@ -1,0 +1,27 @@
+---
+import { sources, type SourceId } from '../content/sources';
+interface Props {
+  id: SourceId;
+  page?: string;
+}
+const { id, page } = Astro.props;
+const s = sources[id];
+---
+
+<p class="source"><span class="hidden-visually">Source: </span><a href={s.url}>{s.publisher}, {s.date}{page && `, ${page}`}</a></p>
+
+<style>
+  .source {
+    font-size: 1em;
+    line-height: 1.4;
+  }
+  a {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+    transition: text-underline-offset var(--d-1) var(--ease-out);
+  }
+  a:hover {
+    text-underline-offset: 0.36em;
+  }
+</style>

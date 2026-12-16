@@ -1,0 +1,57 @@
+---
+interface Props {
+  href?: string;
+  type?: 'submit';
+  quiet?: boolean;
+  arrow?: boolean;
+}
+const { href, type, quiet = false, arrow = quiet } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag class:list={['button', { quiet }]} href={href} type={type}>
+  <span class="label"><slot /></span>{arrow && <span class="arrow" aria-hidden="true">→</span>}
+</Tag>
+
+<style>
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-8);
+    min-height: var(--s-48);
+    padding: 0 var(--s-24);
+    border-radius: var(--r-control);
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 500;
+    white-space: nowrap;
+    transition: opacity var(--d-1) var(--ease-out);
+  }
+  .button:hover {
+    opacity: 0.86;
+  }
+  .quiet {
+    padding: 0;
+    background: none;
+    color: var(--accent);
+  }
+  .quiet:hover {
+    opacity: 1;
+  }
+  .quiet .label {
+    position: relative;
+  }
+  .quiet .label::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform var(--d-2) var(--ease-out);
+  }
+  .quiet:hover .label::after {
+    transform: none;
+  }
+</style>

@@ -1,0 +1,76 @@
+---
+/** The last word stands in a real current. The water is worked out live and goes round every letter. */
+import Button from './Button.astro';
+interface Props {
+  line: string[];
+  button: string;
+}
+const { line, button } = Astro.props;
+---
+
+<section class="river" data-river>
+  <canvas aria-hidden="true"></canvas>
+  <div class="words">
+    <h2>{line.map((l) => <Fragment><span class="line">{l.split(' ').map((w) => <Fragment><span data-stand="word">{w}</span>{' '}</Fragment>)}</span>{' '}</Fragment>)}</h2>
+    <div class="raft" data-stand="box"><Button href="/request">{button}</Button></div>
+  </div>
+</section>
+
+<script>
+  import { stage } from '../islands/gl';
+  const section = document.querySelector<HTMLElement>('[data-river]');
+  const canvas = section?.querySelector('canvas');
+  if (section && canvas) stage(section, async () => (await import('../islands/river')).river(section, canvas));
+</script>
+
+<style>
+  .river {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: max(46rem, 112svh);
+    background: var(--jade);
+    color: var(--ink);
+    text-align: center;
+    touch-action: pan-y;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity var(--d-4) linear;
+  }
+  .live canvas {
+    opacity: 1;
+  }
+  .words {
+    position: relative;
+    padding-inline: var(--margin);
+  }
+  h2 {
+    font: 600 var(--t-flood) / 0.94 var(--display);
+  }
+  .line {
+    display: block;
+  }
+  .line > span {
+    display: inline-block;
+    line-height: inherit;
+  }
+  .raft {
+    display: inline-block;
+    margin-top: var(--s-64);
+    border-radius: var(--r-control);
+  }
+  .raft :global(.button) {
+    background: var(--marigold);
+    color: var(--ink);
+  }
+  @media (max-width: 47.99rem) {
+    .line {
+      display: inline;
+    }
+  }
+</style>

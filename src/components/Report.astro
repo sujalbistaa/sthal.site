@@ -1,0 +1,271 @@
+---
+/** The lender's study as an object: a bound report that opens as you scroll, on one real plant. */
+import { plants } from '../lib/plants';
+import { figures, monthly, num, sources, type SourceId } from '../content/sources';
+import rivers from '../../public/data/rivers.json?raw';
+interface Props {
+  name: string;
+  who: string;
+  text: string;
+  href: string;
+  plant: string;
+  facts: string;
+  sample: string;
+  question: string;
+  caption: string;
+  labels: Record<'lake' | 'dam' | 'epicentre' | 'unabsorbed' | 'own' | 'rest', string>;
+  risks: { title: string; text: string; from: SourceId[] }[];
+}
+const { name, who, text, href, plant, facts, sample, question, caption, labels, risks } = Astro.props;
+const p = plants.find((f) => f.properties.id === plant)!;
+const { capacity_mw: capacity, monthly_output_mw: output } = p.properties;
+
+// Flat kilometres around the 2015 epicentre, good to well under 1% at this distance.
+const EPICENTRE = [84.7314, 28.2305] as const;
+// The middle of Thulagi lake, read off the same satellite photograph as the exhibit.
+const LAKE = [84.4889, 28.4881] as const;
+const flat = ([lon, lat]: readonly [number, number], [lon0, lat0]: readonly [number, number]): [number, number] => [
+  +((lon - lon0) * 111.32 * Math.cos((((lat + lat0) / 2) * Math.PI) / 180)).toFixed(2),
+  +((lat - lat0) * 110.95).toFixed(2),
+];
+const home = flat(p.geometry.coordinates, EPICENTRE);
+const km = Math.round(Math.hypot(...home));
+const lake = Math.round(Math.hypot(...flat(LAKE, p.geometry.coordinates)));
+const lines = (JSON.parse(rivers) as { features: { geometry: { coordinates: [number, number][] } }[] }).features
+  .map((f) => f.geometry.coordinates.map((c) => flat(c, EPICENTRE)).filter(([x, y], i) => i % 2 === 0 && x > -52 && x < 24 && y > -46 && y < 42))
+  .filter((l) => l.length > 1);
+
+const low = Math.min(...output);
+const high = Math.max(...output);
+const facts_ = (s: string) =>
+  s
+    .replace('{km}', String(km))
+    .replace('{lake}', String(lake))
+    .replace('{mw}', String(capacity))
+    .replace('{spare}', String(figures.unabsorbed.value))
+    .replace('{installed}', num(figures.installed.value))
+    .replace('{low}', String(Math.round(low)))
+    .replace('{high}', String(Math.round(high)))
+    .replace('{lowMonth}', monthly[output.indexOf(low)]!.name)
+    .replace('{highMonth}', monthly[output.indexOf(high)]!.name);
+const told = risks.map((r) => ({ ...r, text: facts_(r.text) }));
+const data = {
+  study: name,
+  plant: p.properties.name,
+  facts: facts_(facts),
+  sample,
+  question,
+  risks: told.map((r) => ({ title: r.title, text: r.text, credit: r.from.map((s) => `${sources[s].publisher}, ${sources[s].date}`).join('. ') })),
+  labels: { ...labels, gap: `${km} km`, unabsorbed: facts_(labels.unabsorbed), own: facts_(labels.own) },
+  months: monthly.map((m) => m.short),
+  output,
+  capacity,
+  installed: figures.installed.value,
+  spare: figures.unabsorbed.value,
+  home,
+  rivers: lines,
+};
+const cited = [...new Set(risks.flatMap((r) => r.from))];
+---
+
+<article class="report" data-report={JSON.stringify(data)}>
+  <div class="pin">
+    <canvas aria-hidden="true"></canvas>
+    <header data-title>
+      <h3><a href={href}>{name.split(' ').map((w) => <Fragment><span>{w}</span>{' '}</Fragment>)}</a></h3>
+      <p class="what">{who}. {text}</p>
+    </header>
+    <div class="hold" data-hold aria-hidden="true"></div>
+    <img class="photo" src="/images/study-report.webp" alt="" width="1600" height="900" loading="lazy" />
+    <section class="risks">
+      <h4>{data.plant}. {question}.</h4>
+      <p>{data.facts}</p>
+      {told.map((r) => <Fragment><h5>{r.title}</h5><p>{r.text}</p></Fragment>)}
+    </section>
+    <div class="fine">
+      <p>{caption}</p>
+      <p class="sources"><span class="hidden-visually">Sources: </span>{cited.map((id) => <Fragment><a href={sources[id].url}>{sources[id].publisher}<span>, {sources[id].date}</span></a>{' '}</Fragment>)}</p>
+    </div>
+  </div>
+</article>
+
+<script>
+  import { stage } from '../islands/gl';
+  import type { Copy } from '../islands/report';
+  const root = document.querySelector<HTMLElement>('[data-report]');
+  const canvas = root?.querySelector('canvas');
+  if (root && canvas) {
+    const at = () => {
+      const r = root.getBoundingClientRect();
+      return Math.min(Math.max(-r.top / Math.max(r.height - innerHeight, 1), 0), 1);
+    };
+    stage(root, async () => (await import('../islands/report')).report(root, canvas, JSON.parse(root.dataset.report!) as Copy, at), '(max-height: 30rem), (prefers-reduced-motion: reduce)');
+  }
+</script>
+
+<style>
+  .report {
+    height: 520svh;
+    background: var(--stone);
+    color: var(--ink);
+  }
+  .pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: var(--s-12);
+    padding: var(--s-24) var(--edge) max(var(--s-12), env(safe-area-inset-bottom));
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity var(--d-4) linear;
+  }
+  .live canvas {
+    opacity: 1;
+  }
+  header,
+  .fine {
+    position: relative;
+  }
+  h3 {
+    font: 600 calc(var(--t-poster) * 0.96) / 0.84 var(--display);
+  }
+  .what {
+    margin-top: var(--s-8);
+    max-width: 36ch;
+    line-height: 1.35;
+  }
+  .fine {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+  .sources a {
+    display: inline-block;
+    margin-right: var(--s-12);
+    padding-block: var(--s-4);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .photo {
+    display: none;
+    position: relative;
+    width: 100%;
+    height: auto;
+  }
+  .still .photo {
+    display: block;
+  }
+  @media (max-width: 63.99rem) {
+    .pin {
+      top: min(0px, 100svh - 46rem);
+      min-height: 46rem;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .sources span {
+      display: none;
+    }
+  }
+  .risks {
+    max-width: 60ch;
+  }
+  .risks h4,
+  .risks h5 {
+    margin-top: var(--s-24);
+    font: 600 var(--t-wall) / 0.92 var(--display);
+  }
+  .report:not(.still) .risks {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .still,
+  .still .pin {
+    position: relative;
+    top: 0;
+    height: auto;
+    min-height: 0;
+  }
+  .still .pin {
+    display: block;
+    overflow: visible;
+  }
+  .still header {
+    opacity: 1;
+  }
+  .still .hold,
+  .still canvas {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .pin {
+      padding-block: 0 var(--s-16);
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 0;
+    }
+    header {
+      align-self: center;
+      padding-bottom: var(--s-48);
+      width: max-content;
+    }
+    h3 {
+      font-size: min(calc(var(--t-poster) * 1.36), 26svh);
+    }
+    h3 span {
+      display: block;
+    }
+    .what {
+      margin-top: var(--s-32);
+      max-width: 27ch;
+      font-size: var(--t-lead);
+      line-height: 1.4;
+    }
+    .hold {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .fine {
+      font-size: 0.875rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .report {
+      height: auto;
+    }
+    .pin {
+      position: relative;
+    }
+  }
+  @media (scripting: none) {
+    .report,
+    .pin {
+      position: relative;
+      height: auto;
+    }
+    .hold,
+    canvas {
+      display: none;
+    }
+    .photo {
+      display: block;
+    }
+    .report:not(.still) .risks {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+    }
+  }
+</style>

@@ -1,0 +1,63 @@
+---
+import { toBikramSambat } from '../lib/bs-date';
+const now = new Date();
+const parts = Object.fromEntries(
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kathmandu', year: 'numeric', month: 'numeric', day: 'numeric' })
+    .formatToParts(now)
+    .map((p) => [p.type, +p.value]),
+);
+const bs = toBikramSambat(parts.year ?? 0, parts.month ?? 0, parts.day ?? 0);
+---
+
+<dl class="clock" data-clock>
+  <div><dt>Kathmandu</dt><dd><time data-time>--:--</time></dd></div>
+  <div><dt>Bikram Sambat</dt><dd data-bs>{bs}</dd></div>
+  <div><dt>AD</dt><dd data-ad>{now.toLocaleDateString('en-GB', { timeZone: 'Asia/Kathmandu', day: 'numeric', month: 'long', year: 'numeric' })}</dd></div>
+</dl>
+
+<script>
+  import { toBikramSambat } from '../lib/bs-date';
+  const root = document.querySelector('[data-clock]');
+  const zone = 'Asia/Kathmandu';
+  const time = new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit' });
+  const day = new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'long', year: 'numeric' });
+  const iso = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' });
+  const put = (key: string, value: string) => {
+    const el = root?.querySelector<HTMLElement>(`[data-${key}]`);
+    if (el && el.textContent !== value) el.textContent = value;
+  };
+  const tick = () => {
+    const now = new Date();
+    const [y = 0, m = 0, d = 0] = iso.format(now).split('-').map(Number);
+    const bs = toBikramSambat(y, m, d);
+    put('time', time.format(now));
+    put('ad', day.format(now));
+    put('bs', bs ?? '');
+    const row = root?.querySelector<HTMLElement>('[data-bs]')?.parentElement;
+    if (row) row.hidden = bs === null;
+    setTimeout(tick, 60_000 - (now.getTime() % 60_000) + 20);
+  };
+  tick();
+</script>
+
+<style>
+  .clock {
+    display: grid;
+    align-content: start;
+    gap: var(--s-8);
+    font-size: var(--t-caption);
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-3);
+  }
+  .clock div {
+    display: grid;
+    grid-template-columns: 8.75rem 1fr;
+  }
+  .clock div[hidden] {
+    display: none;
+  }
+  dd {
+    color: var(--ink);
+  }
+</style>

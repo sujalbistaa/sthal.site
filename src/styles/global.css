@@ -1,0 +1,184 @@
+@font-face {
+  font-family: 'Absans';
+  src: url('/fonts/absans-400.woff2') format('woff2');
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Deva';
+  src: url('/fonts/noto-deva-var.woff2') format('woff2');
+  font-weight: 400 500;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+200C-200D, U+25CC;
+}
+/* Metric-matched fallbacks, so nothing shifts when the fonts arrive */
+@font-face {
+  font-family: 'Galgo';
+  src: url('/fonts/galgo-600.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Galgo Fallback';
+  src: local('Arial');
+  size-adjust: 41%;
+  ascent-override: 183%;
+  descent-override: 61%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Absans Fallback';
+  src: local('Arial');
+  size-adjust: 104.4%;
+  ascent-override: 98.6%;
+  descent-override: 31.6%;
+  line-gap-override: 0%;
+}
+
+@view-transition {
+  navigation: auto;
+}
+::view-transition-group(*) {
+  animation-duration: var(--d-2);
+  animation-timing-function: var(--ease-in-out);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+  padding: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--paper);
+  scrollbar-gutter: stable;
+}
+body {
+  font: 400 var(--t-body) / 1.45 var(--sans);
+  color: var(--ink);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
+}
+main {
+  flex: 1;
+}
+h1,
+h2,
+h3 {
+  font-weight: 500;
+  text-wrap: balance;
+}
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+ul,
+ol {
+  list-style: none;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+svg,
+img {
+  display: block;
+  max-width: 100%;
+}
+table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+[lang='ne'] {
+  font-family: var(--deva);
+}
+
+.hidden-visually {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Text link: a 1px underline that grows on hover */
+.link {
+  position: relative;
+  display: inline-block;
+  color: var(--accent);
+}
+.link::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--d-2) var(--ease-out);
+}
+.link:hover::after,
+.link:focus-visible::after {
+  transform: none;
+}
+/* Inside running text a link must not rely on colour alone */
+.prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+/* Fade and rise on first view. No support or reduced motion: simply visible. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .rise {
+      animation: rise linear both;
+    }
+  }
+  /* Kept apart from the shorthand: the CSS minifier folds the timeline into
+     `animation`, which browsers reject, and the effect then dies in production. */
+  @supports (animation-range: entry) {
+    .rise {
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}

@@ -1,0 +1,182 @@
+---
+const nav = [
+  ['Atlas', '/atlas'],
+  ['Studies', '/studies'],
+  ['Method', '/method'],
+  ['About', '/about'],
+] as const;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const here = (href: string) => (path === href ? 'page' : undefined);
+---
+
+<header>
+  <a class="logo" href="/" aria-label="Sthal home">
+    <img src="/brand/sthal-lockup.svg" alt="" width="77" height="28" />
+  </a>
+  <button type="button" class="toggle" aria-expanded="false" aria-controls="nav">
+    <span class="hidden-visually">Menu</span><i></i><i></i>
+  </button>
+  <nav id="nav" aria-label="Main">
+    <ul>
+      {nav.map(([label, href]) => <li><a href={href} aria-current={here(href)}>{label}</a></li>)}
+      <li class="ask"><a href="/request" aria-current={here('/request')}>Request a study</a></li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.toggle');
+  const nav = document.getElementById('nav');
+  if (toggle && nav) {
+    const set = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      document.documentElement.toggleAttribute('data-menu', open);
+    };
+    toggle.addEventListener('click', () => set(toggle.getAttribute('aria-expanded') !== 'true'));
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        set(false);
+        toggle.focus();
+      }
+    });
+    matchMedia('(min-width: 48rem)').addEventListener('change', () => set(false));
+    addEventListener('pageshow', () => set(false));
+  }
+</script>
+
+<style>
+  header {
+    view-transition-name: header;
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 4.5rem;
+    padding-inline: max(var(--edge), env(safe-area-inset-left));
+    background: var(--paper);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    min-height: var(--target);
+  }
+  .logo img {
+    height: 24px;
+    width: auto;
+  }
+  ul {
+    display: flex;
+    align-items: center;
+    gap: var(--s-32);
+  }
+  li a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: var(--target);
+    color: var(--ink-2);
+    transition: color var(--d-1) var(--ease-out);
+  }
+  li a:hover,
+  li a[aria-current] {
+    color: var(--ink);
+  }
+  .ask a {
+    color: var(--accent);
+  }
+  .toggle {
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    .logo img {
+      height: 28px;
+    }
+    li a {
+      font-size: var(--t-small);
+    }
+    li a::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0.7rem;
+      height: 1px;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+      transition: transform var(--d-2) var(--ease-out);
+    }
+    li a:hover::after,
+    li a[aria-current]::after {
+      transform: none;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .toggle {
+      position: relative;
+      display: block;
+      width: var(--target);
+      height: var(--target);
+      margin-right: calc(var(--s-12) * -1);
+      z-index: 2;
+    }
+    .toggle i {
+      position: absolute;
+      left: 11px;
+      right: 11px;
+      top: 50%;
+      height: 1.5px;
+      background: var(--ink);
+      transform: translateY(-4px);
+      transition: transform var(--d-2) var(--ease-out);
+    }
+    .toggle i + i {
+      transform: translateY(4px);
+    }
+    .toggle[aria-expanded='true'] i {
+      transform: rotate(45deg);
+    }
+    .toggle[aria-expanded='true'] i + i {
+      transform: rotate(-45deg);
+    }
+    nav {
+      position: fixed;
+      inset: 4.5rem 0 0;
+      padding: var(--s-32) var(--margin);
+      background: var(--paper);
+      visibility: hidden;
+      opacity: 0;
+      transition:
+        opacity var(--d-2) var(--ease-out),
+        visibility 0s var(--d-2);
+    }
+    .toggle[aria-expanded='true'] ~ nav {
+      visibility: visible;
+      opacity: 1;
+      transition-delay: 0s;
+    }
+    ul {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+    }
+    li {
+      border-top: var(--rule) solid var(--hairline);
+    }
+    li a {
+      min-height: var(--s-64);
+      font-size: var(--t-h2);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    :global(html[data-menu]) {
+      overflow: hidden;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    nav,
+    .toggle i {
+      transition: none;
+    }
+  }
+</style>

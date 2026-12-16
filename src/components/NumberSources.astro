@@ -1,0 +1,186 @@
+---
+/** Rivers have sources and so do numbers: each publisher is a headwater, each figure a mouth. */
+import { sources, type SourceId } from '../content/sources';
+interface Mouth {
+  from: SourceId[];
+  figure: string;
+  text: string;
+  height: number;
+}
+interface Props {
+  mouths: Mouth[];
+}
+const { mouths } = Astro.props;
+// A river starts as a trickle and widens. The bends keep the mark's proportions.
+const MOUTH = 26;
+const WAVE = 112;
+const AMP = 9;
+const WIDTH = 390;
+const X = MOUTH / 2 + AMP;
+/** Starts at x0, joins the main stem by two thirds of the way down. */
+const stream = (x0: number, h: number) => {
+  const left: string[] = [];
+  const right: string[] = [];
+  for (let y = 0; y <= h; y += 4) {
+    const t = Math.min(y / (h * 0.62), 1);
+    const lean = X - x0;
+    const x = x0 + lean * t * t * (3 - 2 * t) + AMP * Math.sin((2 * Math.PI * (y - h)) / WAVE);
+    // Measured across the flow, not across the page, so a slanting stream keeps its width.
+    const slope = (t < 1 ? (lean * 6 * t * (1 - t)) / (h * 0.62) : 0) + ((AMP * 2 * Math.PI) / WAVE) * Math.cos((2 * Math.PI * (y - h)) / WAVE);
+    const half = ((2 + (MOUTH - 2) * (y / h) ** 1.3) / 2) * Math.hypot(1, slope);
+    left.push(`${(x - half).toFixed(1)} ${y}`);
+    right.unshift(`${(x + half).toFixed(1)} ${y}`);
+  }
+  return `M${[...left, ...right].join('L')}z`;
+};
+---
+
+<ul class="rivers">
+  {mouths.map((m) => {
+    const wide = m.from.length > 1;
+    const w = wide ? WIDTH : X * 2;
+    return (
+      <li class:list={[{ wide }]}>
+        <div class="heads">
+          {m.from.map((id) => <a href={sources[id].url}>{sources[id].publisher.replace(/ contributors| \(.*\)/g, '')}<span>{sources[id].date}</span></a>)}
+        </div>
+        <div class="reveal" aria-hidden="true">
+          <svg viewBox={`0 0 ${w} ${m.height}`} width={w} height={m.height} focusable="false">
+            {m.from.map((_, i) => <path d={stream(i ? (i * WIDTH) / m.from.length + 6 : X, m.height)} />)}
+          </svg>
+        </div>
+        <p class="figure">{m.figure}</p>
+        <p class="text">{m.text}</p>
+      </li>
+    );
+  })}
+</ul>
+
+<style>
+  .rivers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-64) var(--s-16);
+    align-items: end;
+  }
+  li {
+    view-timeline-name: --flow;
+  }
+  .wide {
+    grid-column: 1 / -1;
+  }
+  .heads {
+    display: flex;
+    align-items: end;
+    margin-bottom: var(--s-12);
+  }
+  .heads a {
+    flex: 1 1 0;
+    min-height: var(--target);
+    padding-right: var(--s-12);
+    font-size: var(--t-small);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .heads a:hover {
+    color: var(--accent);
+  }
+  .heads span {
+    display: block;
+    margin-top: var(--s-4);
+    font-size: var(--t-caption);
+    line-height: 1.4;
+    color: var(--ink-3);
+  }
+  .reveal {
+    overflow: hidden;
+  }
+  svg {
+    height: auto;
+  }
+  path {
+    fill: var(--accent);
+  }
+  .figure {
+    margin-top: var(--s-12);
+    font: 600 calc(var(--t-head) * 1.35) / 0.86 var(--display);
+    white-space: nowrap;
+  }
+  .text {
+    margin-top: var(--s-8);
+    min-height: 3lh;
+    max-width: 26ch;
+    font-size: var(--t-small);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  @media (max-width: 47.99rem) {
+    .heads a {
+      padding-right: var(--s-4);
+      font-size: 0.9375rem;
+    }
+    li:not(.wide) svg {
+      width: 62%;
+      max-width: 1.9rem;
+    }
+    .figure {
+      font-size: calc(var(--t-head) * 0.94);
+    }
+    li:not(.wide) .text {
+      min-height: 5lh;
+    }
+  }
+  @media (min-width: 64rem) {
+    .rivers {
+      grid-template-columns: 3fr 2fr 3.6fr 4fr;
+      column-gap: var(--gutter);
+    }
+    .wide {
+      grid-column: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .reveal {
+        animation: flow linear both;
+      }
+      svg {
+        animation: flow-back linear both;
+      }
+      .figure,
+      .text {
+        animation: arrive linear both;
+      }
+    }
+    /* Separate on purpose, see .rise in global.css */
+    @supports (animation-range: contain) {
+      .reveal,
+      svg {
+        animation-timeline: --flow;
+        animation-range: cover 20% cover 48%;
+      }
+      .figure,
+      .text {
+        animation-timeline: --flow;
+        animation-range: cover 43% cover 52%;
+      }
+    }
+  }
+  @keyframes flow {
+    from {
+      transform: translateY(-100%);
+    }
+  }
+  @keyframes flow-back {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+</style>

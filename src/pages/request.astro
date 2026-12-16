@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Button from '../components/Button.astro';
+import Field from '../components/Field.astro';
+import { frontmatter as studies } from '../content/copy/studies.md';
+import { frontmatter } from '../content/copy/request.md';
+const c = frontmatter as unknown as Record<'title' | 'description' | 'heading' | 'lead' | 'privacy' | 'success' | 'failure' | 'unconfigured', string>;
+const items = (studies as unknown as { items: { slug: string; name: string }[] }).items;
+const endpoint = import.meta.env.PUBLIC_REQUEST_ENDPOINT;
+if (!endpoint && import.meta.env.PROD) console.warn('\n  The request form is not connected, so it cannot send. Set PUBLIC_REQUEST_ENDPOINT to the address of a form service and build again.\n');
+---
+
+<Base title={c.title} description={c.description}>
+  <PageIntro heading={c.heading} lead={c.lead} />
+  <div class="wrap">
+    <form method="post" action={endpoint} novalidate data-success={c.success} data-failure={c.failure} data-unconfigured={c.unconfigured}>
+      <div class="two">
+        <Field name="name" label="Name" required autocomplete="name" error="Please tell us your name." />
+        <Field name="email" label="Email" type="email" required autocomplete="email" error="Please enter an email address we can reply to." />
+        <Field name="organisation" label="Organisation" autocomplete="organization" />
+        <Field name="role" label="Role" autocomplete="organization-title" />
+        <Field name="study" label="Study" type="select" options={[['', 'Not sure yet'], ...items.map((s) => [s.slug, s.name] as const)]} />
+        <Field name="timeline" label="Timeline" />
+      </div>
+      <Field name="sites" label="Sites or region" />
+      <Field name="message" label="What are you trying to decide?" type="textarea" required error="A sentence is enough." />
+      <div class="end">
+        <Button type="submit">Send request</Button>
+        <p>{c.privacy}</p>
+      </div>
+      <p class="status" role="status" data-status></p>
+    </form>
+  </div>
+</Base>
+
+<script>
+  const form = document.querySelector('form');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const params = new URLSearchParams(location.search);
+    const fill = (name: string, value: string | null) => {
+      const el = form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null;
+      if (el && value) el.value = value.slice(0, 200);
+    };
+    fill('sites', params.get('site'));
+    fill('study', params.get('study'));
+
+    type Control = HTMLInputElement | HTMLTextAreaElement;
+    const checked = [...form.querySelectorAll<Control>('[aria-describedby]')];
+    const check = (el: Control) => {
+      const out = document.getElementById(`${el.name}-error`);
+      const bad = !el.validity.valid || (el.required && !el.value.trim());
+      el.setAttribute('aria-invalid', String(bad));
+      const text = bad ? (out?.dataset.message ?? '') : '';
+      if (out && out.textContent !== text) out.textContent = text;
+      return !bad;
+    };
+    checked.forEach((el) => {
+      el.addEventListener('blur', () => el.value && check(el));
+      el.addEventListener('input', () => el.getAttribute('aria-invalid') === 'true' && check(el));
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const bad = checked.filter((el) => !check(el));
+      if (bad[0]) return bad[0].focus();
+      const url = form.getAttribute('action');
+      if (!url) return void (status.textContent = form.dataset.unconfigured ?? '');
+      const button = form.querySelector('button')!;
+      button.disabled = true;
+      status.textContent = '';
+      try {
+        const res = await fetch(url, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(String(res.status));
+        const done = document.createElement('p');
+        done.className = 'done';
+        done.tabIndex = -1;
+        done.textContent = form.dataset.success ?? '';
+        form.replaceWith(done);
+        done.focus();
+      } catch {
+        status.textContent = form.dataset.failure ?? '';
+        button.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .wrap {
+    padding: 0 var(--edge) var(--section);
+  }
+  form {
+    display: grid;
+    gap: var(--s-24);
+    max-width: 44rem;
+  }
+  .two {
+    display: grid;
+    gap: var(--s-24);
+  }
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-16) var(--s-24);
+    margin-top: var(--s-8);
+    font-size: var(--t-small);
+    color: var(--ink-3);
+  }
+  .end :global(.button) {
+    font-size: var(--t-body);
+  }
+  .status {
+    color: var(--ink-2);
+  }
+  .wrap :global(.done) {
+    font-size: var(--t-h3);
+    line-height: 1.25;
+    max-width: 30ch;
+    outline: none;
+  }
+  @media (min-width: 48rem) {
+    .two {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

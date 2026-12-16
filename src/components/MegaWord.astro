@@ -1,0 +1,81 @@
+---
+/** One word, as a vessel. `out` drains as it is scrolled past, `in` fills. */
+interface Props {
+  word: string;
+  flow: 'in' | 'out';
+}
+const { word, flow } = Astro.props;
+// Advance widths of the display face in thousandths of an em, without the full stop.
+const WIDTH: Record<string, number> = { Spilled: 1177, Found: 1027 };
+const width = (WIDTH[word] ?? 1200) + 108;
+const base = 625;
+const height = /[gjpqy]/.test(word) ? 800 : 640;
+const id = `vessel-${word.toLowerCase()}`;
+const wave = 156;
+const surface = `M-${wave * 2} 0${`q${wave / 4} -24 ${wave / 2} 0t${wave / 2} 0`.repeat(Math.ceil(width / wave) + 4)}V900H-${wave * 2}z`;
+---
+
+<section class:list={['mega', flow]}>
+  <p class="hidden-visually">{word}.</p>
+  <svg viewBox={`16 0 ${width} ${height}`} style={`--ratio:${(width / height).toFixed(3)}`} aria-hidden="true" focusable="false">
+    <clipPath id={id}><text y={base}>{word}</text></clipPath>
+    <text y={base}>{word}<tspan class="stop">.</tspan></text>
+    <g clip-path={`url(#${id})`}><path class="water" d={surface} /></g>
+  </svg>
+</section>
+
+<style>
+  .mega {
+    min-height: 72svh;
+    display: flex;
+    align-items: center;
+    padding-inline: var(--edge);
+    view-timeline-name: --vessel;
+  }
+  @media (min-width: 48rem) {
+    .mega {
+      min-height: 100svh;
+    }
+  }
+  svg {
+    width: min(100%, 78svh * var(--ratio));
+    height: auto;
+    overflow: visible;
+  }
+  text {
+    font: 600 1000px var(--display);
+    fill: var(--ink);
+  }
+  .stop,
+  .water {
+    fill: var(--accent);
+  }
+  .water {
+    transform: translate(0, 340px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .water {
+        animation: drain linear both;
+      }
+      .in .water {
+        animation-direction: reverse;
+      }
+    }
+    /* Separate on purpose, see .rise in global.css */
+    @supports (animation-range: contain) {
+      .water {
+        animation-timeline: --vessel;
+        animation-range: entry 70% exit 45%;
+      }
+    }
+  }
+  @keyframes drain {
+    from {
+      transform: translate(0, -40px);
+    }
+    to {
+      transform: translate(312px, 830px);
+    }
+  }
+</style>

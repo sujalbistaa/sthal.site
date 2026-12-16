@@ -1,0 +1,395 @@
+---
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import RiverLine from '../components/RiverLine.astro';
+import MapBase from '../components/MapBase.astro';
+import HeroMap from '../components/HeroMap.astro';
+import MegaWord from '../components/MegaWord.astro';
+import Monsoon from '../components/Monsoon.astro';
+import StudyTitle from '../components/StudyTitle.astro';
+import Curtailment from '../components/Curtailment.astro';
+import Report from '../components/Report.astro';
+import Shortlist from '../components/Shortlist.astro';
+import NumberSources from '../components/NumberSources.astro';
+import River from '../components/River.astro';
+import Valley from '../components/Valley.astro';
+import SourceNote from '../components/SourceNote.astro';
+import { figures, type SourceId } from '../content/sources';
+import { plants, mappedMw } from '../lib/plants';
+import { num } from '../content/sources';
+import type { ComponentProps } from 'astro/types';
+import { frontmatter } from '../content/copy/home.md';
+
+interface Copy {
+  title: string;
+  description: string;
+  hero: { headline: string[]; lead: string; primary: string; quiet: string; tally: string };
+  spilled: string;
+  number: { text: string; asOf: string };
+  monsoon: { title: string; label: string; peak: string; caption: string };
+  problem: string[];
+  score: ComponentProps<typeof Valley>;
+  found: string;
+  studies: {
+    title: string;
+    items: { name: string; who: string; text: string; slug: string }[];
+    curtailment: ComponentProps<typeof Curtailment>;
+    report: Omit<ComponentProps<typeof Report>, 'name' | 'who' | 'text' | 'href'>;
+    shortlist: { label: string; result: string; flood: string; caption: string };
+  };
+  method: { title: string; text: string[]; link: string; rivers: { from: SourceId[]; figure: keyof typeof values; text: string; height: number }[] };
+  closing: ComponentProps<typeof River>;
+}
+const c = frontmatter as unknown as Copy;
+const values = {
+  unabsorbed: `${figures.unabsorbed.value} MW`,
+  openAccessMinimum: `${figures.openAccessMinimum.value} MW`,
+  installed: `${num(figures.installed.value)} MW`,
+  mapped: String(plants.length),
+};
+const [shortlist, curtailment, lender] = c.studies.items;
+const mouths = c.method.rivers.map((r) => ({ ...r, figure: values[r.figure] }));
+---
+
+<Base title={c.title} description={c.description}>
+  <MapBase />
+
+  <section class="hero">
+    <div class="intro">
+      <p class="eyebrow" lang="ne">स्थल</p>
+      <h1>{c.hero.headline.map((line) => <><span>{line}</span>{' '}</>)}</h1>
+    </div>
+    <div class="line"><RiverLine length={2400} dot draw /></div>
+    <div class="stage">
+      <div class="lead">
+        <p>{c.hero.lead}</p>
+        <div class="actions">
+          <Button href="/request">{c.hero.primary}</Button>
+          <Button href="/atlas" quiet>{c.hero.quiet}</Button>
+        </div>
+      </div>
+      <HeroMap />
+      <div class="tally">
+        <p class="count">{plants.length} plants</p>
+        <p>{c.hero.tally.replace('{mapped}', num(mappedMw)).replace('{installed}', num(figures.installed.value))}</p>
+      </div>
+    </div>
+  </section>
+
+  <MegaWord word={c.spilled} flow="out" />
+
+  <section class="number grid">
+    <p class="figure">
+      <span class="hidden-visually">About</span>
+      <svg viewBox="0 0 26 8" aria-hidden="true" focusable="false"><path d="M0 4q6.5 -5.4 13 0t13 0" /></svg>
+      <span data-count={figures.unabsorbed.value}>{figures.unabsorbed.value}</span> MW
+    </p>
+    <div class="say rise">
+      <p>{c.number.text} <span>{c.number.asOf}.</span></p>
+      <SourceNote id="kp-curtailment-2026" />
+    </div>
+  </section>
+
+  <Monsoon {...c.monsoon} />
+
+  <section class="problem grid">
+    <div>{c.problem.map((s) => <p class="rise">{s}</p>)}<SourceNote id="kp-curtailment-2026" /></div>
+  </section>
+
+  <Valley {...c.score} />
+
+  <div id="found"><MegaWord word={c.found} flow="in" /></div>
+
+  <section class="studies">
+    <h2 class="hidden-visually">{c.studies.title}</h2>
+    <article class="plain">
+      <StudyTitle name={shortlist!.name} href={`/studies#${shortlist!.slug}`} />
+      <div class="about"><p><b>{shortlist!.who}.</b> {shortlist!.text}</p></div>
+      <div class="play"><Shortlist {...c.studies.shortlist} /></div>
+    </article>
+<article class="plain sheet">
+      <StudyTitle name={curtailment!.name} href={`/studies#${curtailment!.slug}`} />
+      <div class="about"><p><b>{curtailment!.who}.</b> {curtailment!.text}</p></div>
+      <div class="play"><Curtailment {...c.studies.curtailment} /></div>
+    </article>
+    <Report {...lender!} href={`/studies#${lender!.slug}`} {...c.studies.report} />
+  </section>
+
+  <section class="method">
+    <div class="grid">
+      <h2>{c.method.title}</h2>
+      <div class="words">
+        {c.method.text.map((t) => <p>{t}</p>)}
+        <Button href="/method" quiet>{c.method.link}</Button>
+      </div>
+    </div>
+    <NumberSources mouths={mouths} />
+  </section>
+
+  <River {...c.closing} />
+</Base>
+
+<script>
+  // The hero figure counts up once, the first time it is seen.
+  const el = document.querySelector<HTMLElement>('[data-count]');
+  if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const end = Number(el.dataset.count);
+    new IntersectionObserver(
+      ([entry], io) => {
+        if (!entry?.isIntersecting) return;
+        io.disconnect();
+        const t0 = performance.now();
+        const frame = (t: number) => {
+          const p = Math.min((t - t0) / 1000, 1);
+          el.textContent = String(Math.round(end * (1 - (1 - p) ** 4))).padStart(3, ' ');
+          if (p < 1) requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+      },
+      { threshold: 0.8 },
+    ).observe(el);
+  }
+</script>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: var(--gutter);
+    padding-inline: var(--edge);
+  }
+  :where(.grid > *) {
+    grid-column: 1 / -1;
+  }
+  h2 {
+    font: 600 var(--t-head) / 0.88 var(--display);
+  }
+
+  /* Hero */
+  .hero {
+    overflow: hidden;
+    padding-top: var(--s-32);
+  }
+  .intro {
+    padding-inline: var(--edge);
+  }
+  .eyebrow {
+    margin-bottom: var(--s-16);
+    font-size: var(--t-h3);
+    line-height: 1.25;
+    color: var(--ink-3);
+  }
+  h1 {
+    font: 600 var(--t-poster) / 0.86 var(--display);
+    margin-left: -0.015em;
+  }
+  .hero .line {
+    margin: var(--s-32) var(--margin) 0 0;
+  }
+  .lead {
+    padding: var(--s-24) var(--edge) var(--s-32);
+  }
+  .lead > p {
+    font-size: var(--t-lead);
+    line-height: 1.4;
+    letter-spacing: -0.005em;
+    color: var(--ink-2);
+    max-width: 27ch;
+    text-wrap: balance;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-8) var(--s-32);
+    margin-top: var(--s-24);
+  }
+  .tally {
+    padding: var(--s-16) var(--edge) 0;
+  }
+  .count {
+    font: 600 var(--t-head) / 0.86 var(--display);
+  }
+  .count + p {
+    margin-top: var(--s-12);
+    max-width: 19em;
+  }
+  @media (min-width: 64rem) {
+    h1 span {
+      display: block;
+    }
+    /* The river runs in from the left edge and stops where the site begins. */
+    .hero .line {
+      margin-top: var(--s-48);
+      margin-right: calc(100% - var(--edge) - var(--content-half));
+    }
+    .hero {
+      --content-half: calc((min(var(--content), 100vw - 2 * var(--margin)) + var(--gutter)) / 2 - var(--s-8));
+    }
+    .stage {
+      position: relative;
+    }
+    /* Nepal falls away to the south-east, which leaves room for the action. */
+    .lead {
+      position: absolute;
+      z-index: 1;
+      top: calc(var(--s-24) * -1 - 2px);
+      left: calc(var(--edge) + var(--content-half) + var(--s-8));
+      padding: 0;
+    }
+    .tally {
+      position: absolute;
+      left: var(--edge);
+      bottom: var(--s-16);
+      padding: 0;
+    }
+  }
+  @media (min-width: 64rem) and (max-height: 60rem) {
+    h1 {
+      font-size: min(var(--t-poster), 17svh);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    h1,
+    .eyebrow,
+    .lead {
+      animation: up var(--d-4) var(--ease-out) 150ms both;
+    }
+    .lead {
+      animation-delay: 900ms;
+    }
+  }
+  @keyframes up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  /* The number */
+  .number {
+    padding-bottom: var(--section);
+    row-gap: var(--s-24);
+  }
+  .number .figure {
+    display: flex;
+    align-items: center;
+    gap: 0.13em;
+    font: 600 calc(var(--t-poster) * 1.35) / 0.8 var(--display);
+    white-space: nowrap;
+  }
+  .figure svg {
+    width: 0.3em;
+    overflow: visible;
+  }
+  .figure path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 5;
+  }
+  /* Three digits wide from the first frame of the count. */
+  .figure [data-count] {
+    min-width: 0.68em;
+    text-align: right;
+  }
+  .say p:first-child {
+    font-size: var(--t-lead);
+    line-height: 1.4;
+    max-width: 24ch;
+    margin-bottom: var(--s-16);
+  }
+  .say span {
+    color: var(--ink-3);
+  }
+  @media (min-width: 64rem) {
+    .number .figure {
+      grid-column: 1 / 8;
+    }
+    .number .say {
+      grid-column: 8 / -1;
+      align-self: end;
+    }
+  }
+
+  /* The problem */
+  .problem {
+    padding-block: var(--s-200);
+  }
+  .problem p:not(.source) {
+    font-size: var(--t-h2);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+    margin-bottom: var(--s-48);
+  }
+  @media (min-width: 64rem) {
+    .problem > div {
+      grid-column: 2 / 10;
+    }
+  }
+
+  /* Studies */
+  .plain {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: var(--gutter);
+    row-gap: var(--s-32);
+    padding: var(--s-96) var(--edge);
+  }
+  :where(.plain > *) {
+    grid-column: 1 / -1;
+  }
+  .sheet {
+    background: var(--surface);
+  }
+  .about p {
+    max-width: 34ch;
+    font-size: var(--t-lead);
+    line-height: 1.4;
+  }
+  .about b {
+    font-weight: 400;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+  }
+  @media (min-width: 64rem) {
+    .about {
+      grid-column: 7 / -1;
+    }
+  }
+
+  /* Method */
+  .method {
+    background: var(--surface);
+    padding-block: var(--section) calc(var(--section) + 3rem);
+  }
+  .method :global(.rivers) {
+    margin: var(--s-64) var(--edge) 0;
+  }
+  .words {
+    margin-top: var(--s-24);
+  }
+  .words p {
+    max-width: 46ch;
+    color: var(--ink-2);
+  }
+  .words p:first-child {
+    margin-bottom: var(--s-16);
+    font-size: var(--t-lead);
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .words :global(.button) {
+    margin-top: var(--s-16);
+  }
+  @media (min-width: 64rem) {
+    .method h2 {
+      grid-column: 1 / 7;
+    }
+    .words {
+      grid-column: 7 / -1;
+      margin-top: 0;
+    }
+  }
+</style>

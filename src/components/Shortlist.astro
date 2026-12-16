@@ -1,0 +1,227 @@
+---
+/** Every plant on the map, as a list that gets shorter the more power you ask for. */
+import { plants } from '../lib/plants';
+import RiverLine from './RiverLine.astro';
+import SourceNote from './SourceNote.astro';
+interface Props {
+  label: string;
+  result: string;
+  flood: string;
+  caption: string;
+}
+const { label, result, flood, caption } = Astro.props;
+const FALGUN = 7;
+const START = 20;
+const list = plants
+  .map(({ properties: p }) => ({ id: p.id, name: p.name, mw: p.monthly_output_mw[FALGUN]!, hit: p.status === 'flood_affected_2026' }))
+  .sort((a, b) => a.name.localeCompare(b.name));
+const left = list.filter((p) => p.mw >= START);
+const [before, after] = result.split('{n}') as [string, string];
+---
+
+<div class="shortlist" data-shortlist>
+  <div class="ask">
+    <label for="load">{label}</label>
+    <p class="load" aria-hidden="true"><span data-load>{START}</span> MW</p>
+    <div class="dial">
+      <RiverLine length={2400} tone="accent" />
+      <input id="load" type="range" min="0" max="100" step="1" value={Math.round(50 * Math.log10(START))} aria-valuetext={`${START} MW`} />
+    </div>
+  </div>
+  <ul class="wall">
+    {list.map((p, i) => (
+      <li class:list={[{ out: p.mw < START, hit: p.hit }]} data-mw={p.mw} data-name={p.name} style={`--turn:${((i * 37) % 17) - 8}deg;--wait:${(i * 53) % 160}ms`}>
+        <a href={`/atlas?plant=${p.id}`}>{p.name}{p.hit && <span class="hidden-visually">, hit by the August 2026 flood</span>}</a>
+      </li>
+    ))}
+  </ul>
+  <div class="read">
+    <p class="result" aria-live="polite">
+      {before}<b data-count>{left.length}</b>{after.replace('{total}', String(list.length))}{' '}
+      <span class="flood" data-flood hidden={!left.some((p) => p.hit)}>{flood}</span>
+    </p>
+    <p class="caption">{caption}</p>
+    <SourceNote id="nea-annual-2026" page="p. 166 and 176" />
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-shortlist]');
+  const input = root?.querySelector('input');
+  if (root && input) {
+    const names = [...root.querySelectorAll<HTMLElement>('[data-mw]')].map((el) => ({ el, mw: Number(el.dataset.mw) }));
+    const load = root.querySelector('[data-load]')!;
+    const count = root.querySelector('[data-count]')!;
+    const flood = root.querySelector<HTMLElement>('[data-flood]')!;
+    const set = () => {
+      // Logarithmic: most of these plants are small.
+      const at = input.valueAsNumber;
+      const mw = at ? Math.round(10 ** (at / 50)) : 0;
+      const kept = names.filter((n) => n.mw >= mw);
+      names.forEach((n) => n.el.classList.toggle('out', n.mw < mw));
+      load.textContent = String(mw);
+      count.textContent = String(kept.length);
+      flood.hidden = !kept.some((n) => n.el.classList.contains('hit'));
+      input.setAttribute('aria-valuetext', `${mw} MW, ${kept.length} plants`);
+    };
+    input.addEventListener('input', set);
+    set();
+
+    // Once, when it is first seen: from the whole list down to the short one.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const end = input.valueAsNumber;
+      let touched = false;
+      input.addEventListener('pointerdown', () => (touched = true));
+      input.addEventListener('keydown', () => (touched = true));
+      input.value = '0';
+      set();
+      new IntersectionObserver(
+        ([e], io) => {
+          if (!e?.isIntersecting) return;
+          io.disconnect();
+          const t0 = performance.now() + 500;
+          const frame = (t: number) => {
+            if (touched) return;
+            const p = Math.min(Math.max((t - t0) / 1800, 0), 1);
+            const value = String(Math.round(end * (p * p * (3 - 2 * p))));
+            if (value !== input.value) {
+              input.value = value;
+              set();
+            }
+            if (p < 1) requestAnimationFrame(frame);
+          };
+          requestAnimationFrame(frame);
+        },
+        { threshold: 0.45 },
+      ).observe(root.querySelector('.wall')!);
+    }
+  }
+</script>
+
+<style>
+  .ask {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: var(--s-24);
+  }
+  label {
+    grid-column: 1 / -1;
+    font-size: var(--t-lead);
+    line-height: 1.4;
+  }
+  .load {
+    min-width: 2.15ch;
+    width: calc(var(--t-head) * 1.35);
+    font: 600 var(--t-head) / 0.9 var(--display);
+    white-space: nowrap;
+  }
+  .dial {
+    position: relative;
+    height: var(--target);
+    display: grid;
+    align-items: center;
+  }
+  .dial :global(.river),
+  input {
+    grid-area: 1 / 1;
+  }
+  input {
+    appearance: none;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: none;
+    cursor: ew-resize;
+  }
+  input::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--s-32);
+    height: var(--s-32);
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  input::-moz-range-thumb {
+    width: var(--s-32);
+    height: var(--s-32);
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .wall {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.28em;
+    margin-top: var(--s-32);
+    font: 600 var(--t-wall) / 0.98 var(--display);
+  }
+  .wall li {
+    position: relative;
+  }
+  /* The place a name held stays on the wall. */
+  .wall li::before {
+    content: attr(data-name) / '';
+    position: absolute;
+    inset: 0;
+    color: var(--hairline);
+  }
+  .wall a {
+    display: block;
+    position: relative;
+    transition:
+      transform var(--d-3) var(--ease-out),
+      opacity var(--d-2) linear;
+  }
+  .wall a:hover {
+    color: var(--accent);
+  }
+  .hit {
+    color: var(--risk);
+  }
+  /* Off the list: the name lets go and drops. */
+  .wall .out a {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(1.6em) rotate(var(--turn));
+    transition:
+      transform var(--d-4) cubic-bezier(0.5, 0, 0.9, 0.6) var(--wait),
+      opacity var(--d-3) linear calc(var(--wait) + 300ms),
+      visibility 0s linear calc(var(--wait) + var(--d-4));
+  }
+
+  .read {
+    margin-top: var(--s-32);
+  }
+  .result {
+    max-width: 44ch;
+    font-size: var(--t-lead);
+    line-height: 1.4;
+  }
+  .result b {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .flood {
+    color: var(--risk);
+  }
+  .caption {
+    margin-block: var(--s-12) var(--s-8);
+    max-width: 60ch;
+    font-size: var(--t-small);
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wall a,
+    .wall .out a {
+      transition: none;
+    }
+  }
+  @media (scripting: none) {
+    .ask {
+      display: none;
+    }
+  }
+</style>

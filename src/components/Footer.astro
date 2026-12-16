@@ -1,0 +1,83 @@
+---
+import Clock from './Clock.astro';
+---
+
+<footer>
+  <div class="inner">
+    <div class="brand">
+      <img src="/brand/sthal-lockup.svg" alt="Sthal" width="88" height="32" loading="lazy" />
+      <span lang="ne">स्थल</span>
+    </div>
+    <ul>
+      <li><a href="/atlas">Atlas</a></li>
+      <li><a href="/studies">Studies</a></li>
+      <li><a href="/method">Method</a></li>
+      <li><a href="/about">About</a></li>
+      <li><a href="/request">Request a site study</a></li>
+    </ul>
+    <Clock />
+  </div>
+  <div class="end">
+    <p>
+      Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Every figure is{' '}<a href="/method#sources">sourced</a>.
+    </p>
+    <p class="by">Crafted with <span role="img" aria-label="love">❤️</span> by <a href="/about#who">Sujal</a></p>
+  </div>
+</footer>
+
+<style>
+  footer {
+    border-top: var(--rule) solid var(--hairline);
+    padding: var(--s-64) max(var(--edge), env(safe-area-inset-left)) max(var(--s-32), env(safe-area-inset-bottom));
+    font-size: var(--t-small);
+    line-height: 1.5;
+  }
+  .inner {
+    display: grid;
+    gap: var(--s-48);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--s-16);
+    align-self: start;
+  }
+  .brand span {
+    font-size: var(--t-h3);
+    line-height: 1;
+    color: var(--ink-3);
+  }
+  li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    color: var(--ink-2);
+  }
+  li a:hover {
+    color: var(--ink);
+  }
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-16) var(--gutter);
+    margin-top: var(--s-64);
+    color: var(--ink-3);
+  }
+  .by {
+    color: var(--ink);
+  }
+  p a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  @media (min-width: 48rem) {
+    .inner {
+      grid-template-columns: 5fr 4fr 3fr;
+      gap: var(--gutter);
+    }
+    li a {
+      min-height: var(--s-32);
+    }
+  }
+</style>

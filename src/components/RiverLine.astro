@@ -1,0 +1,98 @@
+---
+/**
+ * The brand motif. Amplitude 2 to wavelength 26, the ratio of the mark's headline.
+ * `length` is the drawn length in px; the right end is anchored, so the dot never moves.
+ */
+interface Props {
+  length?: number;
+  flat?: boolean;
+  dot?: boolean;
+  draw?: boolean;
+  tone?: 'ink' | 'accent';
+}
+const { length = 1200, flat = false, dot = false, draw = false, tone = 'ink' } = Astro.props;
+const wave = 52;
+const amp = flat ? 0 : 4;
+const q = wave / 4;
+const c = +((amp * Math.PI * 2) / wave * (q / 3)).toFixed(2);
+const h = +(q / 3).toFixed(2);
+const pad = dot ? 8 : 1;
+const waves = Math.ceil(length / wave);
+const start = length - pad - waves * wave;
+const one = `c${h} ${-c} ${(q * 2) / 3} ${-amp} ${q} ${-amp}s${h * 2} ${amp - c} ${q} ${amp}c${h} ${c} ${(q * 2) / 3} ${amp} ${q} ${amp}s${h * 2} ${-(amp - c)} ${q} ${-amp}`;
+const d = flat ? `M0 8H${length - pad}` : `M${start} 8${one.repeat(waves)}`;
+---
+
+<div class:list={['river', tone, { draw }]} aria-hidden="true">
+  <div class="reveal">
+    <div class="counter">
+      <svg width={length} height="16" viewBox={`0 0 ${length} 16`} fill="none">
+        <path d={d}></path>
+      </svg>
+    </div>
+  </div>
+  {dot && <span class="dot" />}
+</div>
+
+<style>
+  .river {
+    position: relative;
+    height: var(--s-16);
+    overflow: hidden;
+  }
+  .reveal,
+  .counter {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  svg {
+    position: absolute;
+    right: 0;
+    top: 0;
+    max-width: none;
+  }
+  path {
+    stroke: var(--ink);
+    stroke-width: var(--line);
+  }
+  .accent path {
+    stroke: var(--accent);
+  }
+  .dot {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    width: 11px;
+    height: 11px;
+    margin-top: -5.5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .draw .reveal {
+      animation: slide var(--d-river) var(--ease-in-out) both;
+    }
+    .draw .counter {
+      animation: slide-back var(--d-river) var(--ease-in-out) both;
+    }
+    .draw .dot {
+      animation: land var(--d-2) var(--ease-out) calc(var(--d-river) - 80ms) both;
+    }
+  }
+  @keyframes slide {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes slide-back {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes land {
+    from {
+      transform: scale(0);
+    }
+  }
+</style>

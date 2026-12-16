@@ -1,0 +1,564 @@
+---
+import Base from '../layouts/Base.astro';
+import { plants, mappedMw, bounds, mw } from '../lib/plants';
+import { figures, num } from '../content/sources';
+import { frontmatter } from '../content/copy/atlas.md';
+const c = frontmatter as unknown as { title: string; description: string; heading: string; empty: string; notes: string[]; flood: string };
+const all = plants.map((p) => p.properties);
+const basins = [...new Set(all.map((p) => p.basin))].sort();
+const volts = [...new Set(all.flatMap((p) => p.voltage_kv ?? []))].sort((a, b) => b - a);
+// These two filters appear by themselves once the data has something to filter on.
+const hasContingency = all.some((p) => p.in_contingency !== null);
+const hasScore = all.some((p) => p.score !== null);
+---
+
+<Base title={c.title} description={c.description} footer={false}>
+  <div class="atlas">
+    <section class="panel" id="panel" aria-label="Filters and plant list">
+      <button type="button" class="handle" aria-expanded="false" aria-controls="panel">
+        <span data-handle>Filter and list</span><span class="mono"><b data-count>{plants.length}</b> plants</span>
+      </button>
+      <div class="scroll">
+        <h1>{c.heading}</h1>
+        <p class="sum"><span data-count>{plants.length}</span> plants, <span data-total>{num(mappedMw)}</span> MW. Nepal has {num(figures.installed.value)} MW installed.</p>
+
+        <form class="filters" aria-label="Filters">
+          <label>River basin
+            <select name="basin"><option value="">All</option>{basins.map((b) => <option>{b}</option>)}</select>
+          </label>
+          <label>Capacity
+            <select name="capacity">
+              <option value="">Any</option>
+              <option value="0-10">Under 10 MW</option>
+              <option value="10-50">10 to 50 MW</option>
+              <option value="50-100">50 to 100 MW</option>
+              <option value="100-">100 MW and over</option>
+            </select>
+          </label>
+          <label>Voltage
+            <select name="voltage"><option value="">Any</option>{volts.map((v) => <option value={v}>{v} kV</option>)}<option value="none">Not listed</option></select>
+          </label>
+          {hasContingency && <label>Contingency<select name="contingency"><option value="">Any</option><option value="true">In contingency</option><option value="false">Not in contingency</option></select></label>}
+          {hasScore && <label>Score<select name="score"><option value="">Any</option><option value="70">70 and over</option><option value="50">50 and over</option></select></label>}
+        </form>
+
+        <ul class="list">
+          {all.map((p) => (
+            <li data-id={p.id}>
+              <button type="button">
+                <span>{p.name}</span><span class="mono">{mw(p.capacity_mw)} MW</span>
+                <small>{p.river}, {p.district}</small>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p class="empty" hidden>{c.empty}</p>
+        <div class="notes">{c.notes.map((n) => <p>{n}</p>)}<p><a href="/method">How this data was put together</a></p></div>
+      </div>
+    </section>
+
+    <div class="stage">
+      <div class="map" data-bounds={JSON.stringify([bounds.west, bounds.south, bounds.east, bounds.north])} role="region" aria-label="Map of hydropower plants in Nepal. The list has the same plants."></div>
+      <p class="fail" hidden>This map needs WebGL, which this browser has turned off. The list has every plant.</p>
+      <div class="zoom"><button type="button" data-zoom="1" aria-label="Zoom in">+</button><button type="button" data-zoom="-1" aria-label="Zoom out">−</button></div>
+      <div class="key">
+        <span>Bigger dot, bigger plant</span>
+        <span class="flood"><i></i>Flood damage reported, Aug 2026</span>
+        <span class="credit">Data: <a href="/method#sources">NEA, August 2026</a>. Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://protomaps.com">Protomaps</a></span>
+      </div>
+    </div>
+  </div>
+
+  <template id="card">
+    <article class="card">
+      <header><h2 data-f="name"></h2><button type="button" data-close>Close</button></header>
+      <p class="where" data-f="where"></p>
+      <dl>
+        <div><dt>Capacity</dt><dd data-f="capacity"></dd></div>
+        <div><dt>Voltage</dt><dd data-f="voltage"></dd></div>
+        <div><dt>Basin</dt><dd data-f="basin"></dd></div>
+        <div><dt>Score</dt><dd data-f="score"></dd></div>
+      </dl>
+      <figure>
+        <div class="bars" data-bars aria-hidden="true"></div>
+        <figcaption data-f="output"></figcaption>
+      </figure>
+      <p class="warn" data-f="flood">{c.flood}</p>
+      <a class="ask" data-ask href="/request">Request a study for this site <span aria-hidden="true">→</span></a>
+    </article>
+  </template>
+</Base>
+
+<script>
+  import type { PlantFeature } from '../lib/plants';
+  import type { Atlas } from '../islands/AtlasMap';
+
+  const $ = <T extends Element>(s: string, root: ParentNode = document) => root.querySelector<T>(s)!;
+  const { features: plants } = (await (await fetch('/data/plants.geojson')).json()) as { features: PlantFeature[] };
+  const form = $<HTMLFormElement>('.filters');
+  const items = [...document.querySelectorAll<HTMLElement>('.list li')];
+  const panel = $('.panel');
+  const handle = $<HTMLButtonElement>('.handle');
+  const format = (n: number) => (n >= 100 ? Math.round(n).toLocaleString('en-US') : String(+n.toFixed(1)));
+  let atlas: Atlas | undefined;
+
+  const sheet = (open: boolean) => {
+    panel.classList.toggle('open', open);
+    handle.setAttribute('aria-expanded', String(open));
+    $('[data-handle]').textContent = open ? 'Back to map' : 'Filter and list';
+  };
+  handle.addEventListener('click', () => sheet(!panel.classList.contains('open')));
+
+  const card = ({ properties: p }: PlantFeature) => {
+    const el = $<HTMLTemplateElement>('#card').content.firstElementChild!.cloneNode(true) as HTMLElement;
+    const set = (k: string, v: string) => ($(`[data-f="${k}"]`, el).textContent = v);
+    set('name', p.name);
+    set('where', `${p.river}, ${p.district}. ${p.owner === 'Private' ? 'Privately owned' : p.owner}.`);
+    set('capacity', `${format(p.capacity_mw)} MW`);
+    set('voltage', p.voltage_kv ? `${p.voltage_kv} kV` : 'Not listed');
+    set('basin', p.basin);
+    set('score', p.score === null ? 'Not published yet' : String(p.score));
+    const top = Math.max(p.capacity_mw, ...p.monthly_output_mw);
+    $('[data-bars]', el).append(
+      ...p.monthly_output_mw.map((v) => {
+        const bar = document.createElement('i');
+        bar.style.transform = `scaleY(${Math.max(v / top, 0.015)})`;
+        return bar;
+      }),
+    );
+    const low = Math.min(...p.monthly_output_mw);
+    const high = Math.max(...p.monthly_output_mw);
+    set('output', `Monthly average, Shrawan to Ashadh 2025/26: ${format(low)} to ${format(high)} MW, ${p.output_basis}.`);
+    if (p.status !== 'flood_affected_2026') $('[data-f="flood"]', el).remove();
+    $<HTMLAnchorElement>('[data-ask]', el).href = `/request?site=${encodeURIComponent(p.name)}`;
+    return el;
+  };
+
+  const onSelect = (id: string | null) => {
+    for (const li of items) li.dataset.id === id ? $('button', li).setAttribute('aria-current', 'true') : $('button', li).removeAttribute('aria-current');
+    const url = new URL(location.href);
+    if (id) url.searchParams.set('plant', id);
+    else url.searchParams.delete('plant');
+    history.replaceState(null, '', url);
+  };
+
+  const apply = () => {
+    const f = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    const [min = '', max = ''] = (f.capacity ?? '').split('-');
+    const ids = new Set(
+      plants
+        .filter(({ properties: p }) =>
+          (!f.basin || p.basin === f.basin) &&
+          p.capacity_mw >= Number(min || 0) &&
+          (!max || p.capacity_mw < Number(max)) &&
+          (!f.voltage || (f.voltage === 'none' ? p.voltage_kv === null : p.voltage_kv === Number(f.voltage))) &&
+          (!f.contingency || String(p.in_contingency) === f.contingency) &&
+          (!f.score || (p.score ?? -1) >= Number(f.score)))
+        .map((p) => p.properties.id),
+    );
+    items.forEach((li) => (li.hidden = !ids.has(li.dataset.id ?? '')));
+    const total = plants.reduce((t, p) => t + (ids.has(p.properties.id) ? p.properties.capacity_mw : 0), 0);
+    document.querySelectorAll('[data-count]').forEach((el) => (el.textContent = String(ids.size)));
+    $('[data-total]').textContent = format(total);
+    $<HTMLElement>('.empty').hidden = ids.size > 0;
+    atlas?.filter(ids);
+  };
+  form.addEventListener('change', apply);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  items.forEach((li) =>
+    $('button', li).addEventListener('click', () => {
+      sheet(false);
+      atlas?.select(li.dataset.id ?? '');
+    }),
+  );
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    sheet(false);
+    atlas?.clear();
+  });
+
+  const container = $<HTMLElement>('.map');
+  try {
+    const { createAtlas } = await import('../islands/AtlasMap');
+    atlas = createAtlas({ container, bounds: JSON.parse(container.dataset.bounds ?? '[]'), plants, card, onSelect });
+    document.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((b) => b.addEventListener('click', () => atlas?.zoom(Number(b.dataset.zoom) as 1 | -1)));
+    const wanted = new URL(location.href).searchParams.get('plant');
+    if (wanted) atlas.select(wanted);
+    apply();
+  } catch {
+    $<HTMLElement>('.fail').hidden = false;
+  }
+</script>
+
+<style>
+  .atlas {
+    position: relative;
+    height: calc(100svh - 4.5rem);
+    min-height: 30rem;
+    border-top: var(--rule) solid var(--hairline);
+    overflow: hidden;
+  }
+  .stage,
+  .map {
+    position: absolute;
+    inset: 0;
+  }
+  .mono {
+    font-size: var(--t-caption);
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+  .fail {
+    position: absolute;
+    inset: 40% var(--margin) auto;
+    max-width: 34ch;
+    margin: 0 auto;
+    color: var(--ink-2);
+  }
+
+  /* Bottom sheet on small screens, side panel on large ones */
+  .panel {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    transform: translateY(calc(100% - var(--s-64)));
+    transition: transform var(--d-3) var(--ease-out);
+  }
+  .panel.open {
+    transform: none;
+  }
+  .handle {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--s-64);
+    padding-inline: var(--margin);
+    border-block: var(--rule) solid var(--hairline);
+    font-weight: 500;
+  }
+  .handle b {
+    font-weight: 400;
+  }
+  .scroll {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--s-24) var(--margin) var(--s-48);
+    visibility: hidden;
+  }
+  .open .scroll {
+    visibility: visible;
+  }
+  h1 {
+    font-family: var(--display);
+    font-size: var(--t-wall);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .sum {
+    margin-top: var(--s-8);
+    font-size: var(--t-small);
+    line-height: 1.5;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .filters {
+    display: grid;
+    gap: var(--s-12);
+    margin-block: var(--s-24);
+  }
+  .filters label {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    align-items: center;
+    font-size: var(--t-small);
+    color: var(--ink-2);
+  }
+  select {
+    width: 100%;
+    height: var(--target);
+    padding-inline: var(--s-12);
+    border: var(--rule) solid var(--ink-3);
+    border-radius: var(--r-control);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .list button {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0 var(--s-16);
+    width: 100%;
+    padding-block: var(--s-12);
+    border-top: var(--rule) solid var(--hairline);
+    text-align: left;
+    line-height: 1.4;
+  }
+  .list button:hover span:first-child,
+  .list button[aria-current] span:first-child {
+    color: var(--accent);
+  }
+  .list button:focus-visible {
+    outline-offset: -2px;
+  }
+  small {
+    grid-column: 1;
+    font-size: var(--t-small);
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+  .empty {
+    padding-block: var(--s-24);
+    border-top: var(--rule) solid var(--hairline);
+    color: var(--ink-2);
+  }
+  .notes {
+    display: grid;
+    gap: var(--s-12);
+    padding-top: var(--s-24);
+    border-top: var(--rule) solid var(--hairline);
+    font-size: var(--t-small);
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+  .notes a,
+  .key a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .zoom {
+    position: absolute;
+    z-index: 2;
+    right: var(--s-16);
+    top: var(--s-16);
+    display: grid;
+    border: var(--rule) solid var(--hairline);
+    border-radius: var(--r-control);
+    background: var(--paper);
+  }
+  .zoom button {
+    width: var(--target);
+    height: var(--target);
+    font-size: var(--t-h3);
+    line-height: 1;
+  }
+  .zoom button + button {
+    border-top: var(--rule) solid var(--hairline);
+  }
+  .key {
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 var(--s-64);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4) var(--s-16);
+    padding: var(--s-8) var(--margin);
+    font-size: var(--t-caption);
+    line-height: 1.4;
+    color: var(--ink-3);
+    background: var(--paper);
+  }
+  .flood {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-8);
+  }
+  .flood i {
+    width: var(--s-12);
+    height: var(--s-12);
+    border-radius: 50%;
+    border: 2px solid var(--risk);
+    background: var(--data-5);
+  }
+
+  @media (min-width: 64rem) {
+    .atlas {
+      display: grid;
+      grid-template-columns: 23rem 1fr;
+    }
+    .stage {
+      position: relative;
+      inset: auto;
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .panel {
+      position: relative;
+      inset: auto;
+      min-height: 0;
+      transform: none;
+      border-right: var(--rule) solid var(--hairline);
+    }
+    .handle {
+      display: none;
+    }
+    .scroll {
+      visibility: visible;
+      padding: var(--s-32) var(--s-24) var(--s-48);
+    }
+    select {
+      height: 2.25rem;
+      font-size: var(--t-small);
+    }
+    .key {
+      inset: auto 0 0;
+      padding-inline: var(--s-24);
+    }
+    .credit {
+      margin-left: auto;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .panel {
+      transition: none;
+    }
+  }
+</style>
+
+<style is:global>
+  .map-label {
+    font: 400 var(--t-map) / 1 var(--sans);
+    color: var(--ink-3);
+    pointer-events: none;
+    white-space: nowrap;
+    text-shadow: 0 0 2px var(--surface), 0 0 2px var(--surface), 0 0 2px var(--surface);
+  }
+  .map-label.town::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 3px;
+    margin: 0 var(--s-4) 2px -1px;
+    border-radius: 50%;
+    background: var(--ink-2);
+  }
+  .map-label.basin {
+    color: var(--data-4);
+    font-weight: 500;
+  }
+  .map-tip {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .map-tip.on {
+    visibility: visible;
+  }
+  .map-tip i {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 1px;
+    height: 44px;
+    background: var(--ink);
+    transform: scaleY(0);
+    transform-origin: 50% 100%;
+  }
+  .map-tip.on i {
+    transform: none;
+    transition: transform var(--d-1) var(--ease-out);
+  }
+  .map-tip span {
+    position: absolute;
+    left: 0;
+    bottom: 44px;
+    padding: var(--s-4) var(--s-8);
+    background: var(--ink);
+    color: var(--paper);
+    font: 500 var(--t-small) / 1.4 var(--sans);
+    white-space: nowrap;
+  }
+  .map-tip.flip span {
+    left: auto;
+    right: -1px;
+  }
+  .maplibregl-popup.map-card {
+    z-index: 3;
+  }
+  .map-card .maplibregl-popup-tip {
+    display: none;
+  }
+  .map-card .maplibregl-popup-content {
+    padding: var(--s-16);
+    border: var(--rule) solid var(--hairline);
+    border-radius: var(--r-card);
+    background: var(--paper);
+    box-shadow: var(--shadow-popover);
+    font: 400 var(--t-small) / 1.5 var(--sans);
+    color: var(--ink);
+  }
+  .card {
+    width: 17rem;
+  }
+  .card header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-16);
+  }
+  .card h2 {
+    font-size: var(--t-h3);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  .card [data-close] {
+    min-height: var(--target);
+    margin: calc(var(--s-12) * -1) 0;
+    color: var(--ink-3);
+  }
+  .card .where {
+    color: var(--ink-2);
+  }
+  .card dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-8) var(--s-16);
+    margin-block: var(--s-12);
+    padding-block: var(--s-12);
+    border-block: var(--rule) solid var(--hairline);
+    font-variant-numeric: tabular-nums;
+  }
+  .card dt {
+    font-size: var(--t-caption);
+    color: var(--ink-3);
+  }
+  .card .bars {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 2px;
+    height: var(--s-48);
+  }
+  .card .bars i {
+    background: var(--data-4);
+    transform-origin: 50% 100%;
+  }
+  .card figcaption {
+    margin-top: var(--s-8);
+    font-size: var(--t-caption);
+    line-height: 1.4;
+    color: var(--ink-3);
+  }
+  .card .warn {
+    margin-top: var(--s-12);
+    color: var(--risk);
+  }
+  .card .ask {
+    display: flex;
+    align-items: center;
+    gap: var(--s-8);
+    min-height: var(--target);
+    margin-bottom: calc(var(--s-12) * -1);
+    font-weight: 500;
+    color: var(--accent);
+  }
+</style>

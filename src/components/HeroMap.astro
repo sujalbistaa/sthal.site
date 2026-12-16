@@ -1,0 +1,129 @@
+---
+import geo from '../data/map-geometry.json';
+import { plants, project, radius, mw } from '../lib/plants';
+/**
+ * Dots appear east to west, the way the monsoon crosses Nepal.
+ * Small plants are drawn last so they stay reachable.
+ */
+const dots = plants.map(({ geometry, properties: p }) => {
+  const { x, y } = project(geometry.coordinates);
+  return { ...p, x, y, r: radius(p.capacity_mw), left: x > geo.width * 0.82, delay: Math.round(1000 + (1 - x / geo.width) * 1000) };
+});
+const biggest = [...dots].sort((a, b) => b.capacity_mw - a.capacity_mw)[0]!.id;
+---
+
+<svg class="map" viewBox={`0 0 ${geo.width} ${geo.height}`} aria-hidden="true" focusable="false">
+  <use href="#nepal"></use>
+  {
+    dots.map((p) => (
+      <g transform={`translate(${p.x} ${p.y})`}>
+        <a href={`/atlas?plant=${p.id}`} tabindex="-1">
+          <circle class="hit" r={Math.max(9, p.r)} />
+          <circle class="dot" r={p.r} style={`animation-delay:${p.delay}ms`} />
+        </a>
+      </g>
+    ))
+  }
+  {
+    dots.map((p) => (
+      <g class:list={['tip', { named: p.id === biggest }]} data-for={p.id} transform={`translate(${p.x} ${p.y})`}>
+        <path d={p.left ? `M0 ${-p.r}V${-p.r - 26}H-18` : `M0 ${-p.r}V${-p.r - 26}H18`} pathLength="1" />
+        <text x={p.left ? -23 : 23} y={-p.r - 22.5} text-anchor={p.left ? 'end' : 'start'}>
+          {p.name}, {mw(p.capacity_mw)} MW
+        </text>
+      </g>
+    ))
+  }
+</svg>
+
+<script>
+  // Hover label with a 1px leader line. The atlas has the keyboard-accessible version.
+  const svg = document.querySelector('.map');
+  let shown: Element | null = null;
+  svg?.addEventListener('pointerover', (e) => {
+    const id = (e.target as Element).closest('a')?.getAttribute('href')?.split('=')[1];
+    const tip = id ? svg.querySelector(`[data-for="${id}"]`) : null;
+    if (tip === shown) return;
+    shown?.classList.remove('on');
+    tip?.classList.add('on');
+    shown = tip;
+  });
+</script>
+
+<style>
+  .map {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .hit {
+    fill: transparent;
+  }
+  .dot {
+    fill: var(--data-5);
+    stroke: var(--paper);
+    stroke-width: 0.8;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  a {
+    outline: none;
+  }
+  .tip {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .tip path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .tip text {
+    font: 400 13px var(--sans);
+    fill: var(--ink);
+    stroke: var(--paper);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+    font-variant-numeric: tabular-nums;
+  }
+  /* The largest plant is named from the start, so the dots explain themselves. */
+  .map:not(:has(.tip.on)) .named,
+  .tip.on {
+    visibility: visible;
+  }
+  .named path,
+  .tip.on path {
+    stroke-dashoffset: 0;
+  }
+  @media (max-width: 47.99rem) {
+    .named {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .map {
+      animation: fade var(--d-4) var(--ease-out) 600ms both;
+    }
+    .dot {
+      animation: arrive var(--d-3) var(--ease-out) both;
+    }
+    .tip.on path {
+      transition: stroke-dashoffset var(--d-2) var(--ease-out);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: scale(0.2);
+    }
+  }
+</style>
