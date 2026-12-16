@@ -1,0 +1,2253 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     86.213,
+     27.923
+    ]
+   },
+   "properties": {
+    "id": "upper-tamakoshi",
+    "name": "Upper Tamakoshi",
+    "river": "Tama Koshi",
+    "basin": "Koshi",
+    "district": "Dolakha",
+    "capacity_mw": 456.0,
+    "voltage_kv": null,
+    "owner": "NEA subsidiary",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     341.21,
+     328.41,
+     378.98,
+     332.68,
+     244.33,
+     194.37,
+     152.32,
+     135.26,
+     146.23,
+     212.65,
+     370.45,
+     411.89
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     83.615,
+     27.931
+    ]
+   },
+   "properties": {
+    "id": "kaligandaki-a",
+    "name": "Kaligandaki A",
+    "river": "Kali Gandaki",
+    "basin": "Gandaki",
+    "district": "Syangja",
+    "capacity_mw": 144.0,
+    "voltage_kv": 132,
+    "owner": "NEA",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     130.62,
+     130.87,
+     91.93,
+     118.4,
+     113.79,
+     80.43,
+     63.69,
+     61.79,
+     67.68,
+     84.64,
+     111.73,
+     131.6
+    ],
+    "output_basis": "measured",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     85.35875,
+     28.24097
+    ]
+   },
+   "properties": {
+    "id": "rasuwagadhi",
+    "name": "Rasuwagadhi",
+    "river": "Trishuli",
+    "basin": "Gandaki",
+    "district": "Rasuwa",
+    "capacity_mw": 111.0,
+    "voltage_kv": null,
+    "owner": "NEA subsidiary",
+    "status": "flood_affected_2026",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     83.06,
+     79.94,
+     92.25,
+     80.98,
+     59.47,
+     47.31,
+     37.08,
+     32.93,
+     35.6,
+     51.76,
+     90.18,
+     100.26
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "wikidata",
+     "onlinekhabar-flood-2026"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     85.88,
+     27.81919
+    ]
+   },
+   "properties": {
+    "id": "middle-bhotekoshi",
+    "name": "Middle Bhotekoshi",
+    "river": "Bhote Koshi",
+    "basin": "Koshi",
+    "district": "Sindhupalchok",
+    "capacity_mw": 102.0,
+    "voltage_kv": null,
+    "owner": "NEA subsidiary",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     76.32,
+     73.46,
+     84.77,
+     74.41,
+     54.65,
+     43.48,
+     34.07,
+     30.26,
+     32.71,
+     47.57,
+     82.86,
+     92.13
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "wikidata"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     86.62106,
+     27.41458
+    ]
+   },
+   "properties": {
+    "id": "lower-solu",
+    "name": "Lower Solu",
+    "river": "Solu Khola",
+    "basin": "Koshi",
+    "district": "Solukhumbu",
+    "capacity_mw": 82.0,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     55.46,
+     56.63,
+     53.67,
+     47.11,
+     40.13,
+     30.45,
+     24.11,
+     22.17,
+     25.26,
+     32.97,
+     41.09,
+     55.52
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "wikidata"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     86.434,
+     27.609
+    ]
+   },
+   "properties": {
+    "id": "likhu-1",
+    "name": "Likhu-1",
+    "river": "Likhu Khola",
+    "basin": "Koshi",
+    "district": "Solukhumbu / Ramechhap",
+    "capacity_mw": 77.0,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     52.07,
+     53.18,
+     50.4,
+     44.24,
+     37.69,
+     28.59,
+     22.64,
+     20.82,
+     23.72,
+     30.96,
+     38.58,
+     52.13
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     84.42,
+     28.189
+    ]
+   },
+   "properties": {
+    "id": "middle-marsyangdi",
+    "name": "Middle Marsyangdi",
+    "river": "Marsyangdi",
+    "basin": "Gandaki",
+    "district": "Lamjung",
+    "capacity_mw": 70.0,
+    "voltage_kv": 132,
+    "owner": "NEA",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     67.5,
+     64.48,
+     62.54,
+     59.67,
+     58.82,
+     42.42,
+     33.52,
+     30.45,
+     33.41,
+     44.76,
+     50.65,
+     67.86
+    ],
+    "output_basis": "measured",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     84.539,
+     27.876
+    ]
+   },
+   "properties": {
+    "id": "marsyangdi",
+    "name": "Marsyangdi",
+    "river": "Marsyangdi",
+    "basin": "Gandaki",
+    "district": "Tanahun",
+    "capacity_mw": 69.0,
+    "voltage_kv": 132,
+    "owner": "NEA",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     62.76,
+     61.77,
+     63.02,
+     64.51,
+     64.85,
+     49.38,
+     38.66,
+     6.04,
+     40.38,
+     53.05,
+     66.58,
+     66.21
+    ],
+    "output_basis": "measured",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     85.185,
+     28.027
+    ]
+   },
+   "properties": {
+    "id": "upper-trishuli-3a",
+    "name": "Upper Trishuli 3A",
+    "river": "Trishuli",
+    "basin": "Gandaki",
+    "district": "Rasuwa / Nuwakot",
+    "capacity_mw": 60.0,
+    "voltage_kv": 132,
+    "owner": "NEA",
+    "status": "flood_affected_2026",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     0.0,
+     25.81,
+     43.73,
+     45.97,
+     59.94,
+     59.07,
+     49.28,
+     41.81,
+     45.91,
+     57.65,
+     56.97,
+     52.2
+    ],
+    "output_basis": "measured",
+    "sources": [
+     "nea-annual-2026",
+     "osm",
+     "onlinekhabar-flood-2026"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     86.10111,
+     27.47444
+    ]
+   },
+   "properties": {
+    "id": "khimti-i",
+    "name": "Khimti I",
+    "river": "Khimti Khola",
+    "basin": "Koshi",
+    "district": "Dolakha",
+    "capacity_mw": 60.0,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     40.58,
+     41.44,
+     39.27,
+     34.47,
+     29.37,
+     22.28,
+     17.64,
+     16.22,
+     18.48,
+     24.12,
+     30.07,
+     40.62
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "wikidata"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     85.11367,
+     27.54003
+    ]
+   },
+   "properties": {
+    "id": "kulekhani-i",
+    "name": "Kulekhani I",
+    "river": "Kulekhani",
+    "basin": "Bagmati",
+    "district": "Makwanpur",
+    "capacity_mw": 60.0,
+    "voltage_kv": 66,
+    "owner": "NEA",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     11.11,
+     3.08,
+     0.26,
+     0.48,
+     0.44,
+     1.1,
+     0.73,
+     1.97,
+     3.86,
+     25.48,
+     15.46,
+     7.41
+    ],
+    "output_basis": "measured",
+    "sources": [
+     "nea-annual-2026",
+     "wikidata"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     86.459,
+     27.674
+    ]
+   },
+   "properties": {
+    "id": "likhu-2",
+    "name": "Likhu-2",
+    "river": "Likhu Khola",
+    "basin": "Koshi",
+    "district": "Solukhumbu / Ramechhap",
+    "capacity_mw": 52.465,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     35.48,
+     36.24,
+     34.34,
+     30.14,
+     25.68,
+     19.48,
+     15.43,
+     14.18,
+     16.16,
+     21.09,
+     26.29,
+     35.52
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     86.292,
+     27.473
+    ]
+   },
+   "properties": {
+    "id": "likhu-iv",
+    "name": "Likhu-IV",
+    "river": "Likhu Khola",
+    "basin": "Koshi",
+    "district": "Ramechhap",
+    "capacity_mw": 52.4,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     35.44,
+     36.19,
+     34.3,
+     30.1,
+     25.65,
+     19.46,
+     15.41,
+     14.17,
+     16.14,
+     21.07,
+     26.26,
+     35.48
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     84.363,
+     28.283
+    ]
+   },
+   "properties": {
+    "id": "upper-marsyangdi-a",
+    "name": "Upper Marsyangdi A",
+    "river": "Marsyangdi",
+    "basin": "Gandaki",
+    "district": "Lamjung",
+    "capacity_mw": 50.0,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     33.81,
+     34.53,
+     32.73,
+     28.73,
+     24.47,
+     18.57,
+     14.7,
+     13.52,
+     15.4,
+     20.1,
+     25.05,
+     33.85
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     85.926,
+     27.912
+    ]
+   },
+   "properties": {
+    "id": "upper-bhotekoshi",
+    "name": "Upper Bhotekoshi",
+    "river": "Bhote Koshi",
+    "basin": "Koshi",
+    "district": "Sindhupalchok",
+    "capacity_mw": 45.0,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     30.43,
+     31.08,
+     29.45,
+     25.85,
+     22.03,
+     16.71,
+     13.23,
+     12.17,
+     13.86,
+     18.09,
+     22.55,
+     30.47
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     83.66,
+     28.507
+    ]
+   },
+   "properties": {
+    "id": "mistri-khola",
+    "name": "Mistri Khola",
+    "river": "Mistri Khola",
+    "basin": "Gandaki",
+    "district": "Myagdi",
+    "capacity_mw": 42.0,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     28.4,
+     29.01,
+     27.49,
+     24.13,
+     20.56,
+     15.6,
+     12.35,
+     11.36,
+     12.94,
+     16.89,
+     21.05,
+     28.44
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     85.0519,
+     27.509
+    ]
+   },
+   "properties": {
+    "id": "kulekhani-ii",
+    "name": "Kulekhani II",
+    "river": "Kulekhani",
+    "basin": "Bagmati",
+    "district": "Makwanpur",
+    "capacity_mw": 32.0,
+    "voltage_kv": 132,
+    "owner": "NEA",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     4.82,
+     1.36,
+     0.12,
+     0.23,
+     0.42,
+     0.96,
+     0.82,
+     1.37,
+     2.23,
+     12.06,
+     7.29,
+     3.89
+    ],
+    "output_basis": "measured",
+    "sources": [
+     "nea-annual-2026",
+     "wri"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     80.65,
+     29.685
+    ]
+   },
+   "properties": {
+    "id": "chameliya",
+    "name": "Chameliya",
+    "river": "Chameliya",
+    "basin": "Mahakali",
+    "district": "Darchula",
+    "capacity_mw": 30.0,
+    "voltage_kv": 132,
+    "owner": "NEA",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     19.78,
+     21.77,
+     22.08,
+     19.45,
+     13.79,
+     11.69,
+     9.58,
+     8.8,
+     9.44,
+     11.68,
+     15.42,
+     21.94
+    ],
+    "output_basis": "measured",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     86.371,
+     27.552
+    ]
+   },
+   "properties": {
+    "id": "likhu-khola-a",
+    "name": "Likhu Khola A",
+    "river": "Likhu Khola",
+    "basin": "Koshi",
+    "district": "Solukhumbu / Ramechhap",
+    "capacity_mw": 29.04,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     19.64,
+     20.06,
+     19.01,
+     16.68,
+     14.21,
+     10.78,
+     8.54,
+     7.85,
+     8.95,
+     11.68,
+     14.55,
+     19.66
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     84.474,
+     28.252
+    ]
+   },
+   "properties": {
+    "id": "upper-dordi-a",
+    "name": "Upper Dordi A",
+    "river": "Dordi Khola",
+    "basin": "Gandaki",
+    "district": "Lamjung",
+    "capacity_mw": 25.0,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     16.91,
+     17.27,
+     16.36,
+     14.36,
+     12.24,
+     9.28,
+     7.35,
+     6.76,
+     7.7,
+     10.05,
+     12.53,
+     16.93
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     85.146,
+     27.921
+    ]
+   },
+   "properties": {
+    "id": "trishuli",
+    "name": "Trishuli",
+    "river": "Trishuli",
+    "basin": "Gandaki",
+    "district": "Nuwakot",
+    "capacity_mw": 24.0,
+    "voltage_kv": 66,
+    "owner": "NEA",
+    "status": "flood_affected_2026",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     3.65,
+     8.05,
+     9.33,
+     9.93,
+     7.66,
+     9.57,
+     11.11,
+     11.74,
+     9.74,
+     11.49,
+     10.24,
+     7.76
+    ],
+    "output_basis": "measured",
+    "sources": [
+     "nea-annual-2026",
+     "osm",
+     "onlinekhabar-flood-2026"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     86.571,
+     27.48
+    ]
+   },
+   "properties": {
+    "id": "solu-khola",
+    "name": "Solu Khola",
+    "river": "Solu Khola",
+    "basin": "Koshi",
+    "district": "Solukhumbu",
+    "capacity_mw": 23.5,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     15.89,
+     16.23,
+     15.38,
+     13.5,
+     11.5,
+     8.73,
+     6.91,
+     6.35,
+     7.24,
+     9.45,
+     11.78,
+     15.91
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     85.2999,
+     28.1865
+    ]
+   },
+   "properties": {
+    "id": "chilime",
+    "name": "Chilime",
+    "river": "Chilime Khola",
+    "basin": "Gandaki",
+    "district": "Rasuwa",
+    "capacity_mw": 22.1,
+    "voltage_kv": null,
+    "owner": "NEA subsidiary",
+    "status": "flood_affected_2026",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     16.54,
+     15.92,
+     18.37,
+     16.12,
+     11.84,
+     9.42,
+     7.38,
+     6.56,
+     7.09,
+     10.31,
+     17.95,
+     19.96
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "wikidata",
+     "onlinekhabar-flood-2026"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     87.89194,
+     26.82278
+    ]
+   },
+   "properties": {
+    "id": "mai-khola",
+    "name": "Mai Khola",
+    "river": "Mai Khola",
+    "basin": "Kankai",
+    "district": "Ilam",
+    "capacity_mw": 22.0,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     14.88,
+     15.19,
+     14.4,
+     12.64,
+     10.77,
+     8.17,
+     6.47,
+     5.95,
+     6.78,
+     8.84,
+     11.02,
+     14.9
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "wikidata"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     80.859,
+     29.549
+    ]
+   },
+   "properties": {
+    "id": "kalangagad",
+    "name": "Kalangagad",
+    "river": "Kalanga Gad",
+    "basin": "Karnali",
+    "district": "Bajhang",
+    "capacity_mw": 15.33,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     10.37,
+     10.59,
+     10.03,
+     8.81,
+     7.5,
+     5.69,
+     4.51,
+     4.14,
+     4.72,
+     6.16,
+     7.68,
+     10.38
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     83.793,
+     27.427
+    ]
+   },
+   "properties": {
+    "id": "gandak",
+    "name": "Gandak",
+    "river": "Narayani (canal)",
+    "basin": "Gandaki",
+    "district": "Nawalparasi",
+    "capacity_mw": 15.0,
+    "voltage_kv": 132,
+    "owner": "NEA",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     3.55,
+     3.1,
+     2.19,
+     0.59,
+     0.0,
+     2.2,
+     2.55,
+     3.58,
+     1.09,
+     0.0,
+     0.14,
+     2.58
+    ],
+    "output_basis": "measured",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     87.82778,
+     27.18556
+    ]
+   },
+   "properties": {
+    "id": "hewa-khola-a",
+    "name": "Hewa Khola A",
+    "river": "Hewa Khola",
+    "basin": "Koshi",
+    "district": "Panchthar",
+    "capacity_mw": 14.9,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     10.08,
+     10.29,
+     9.75,
+     8.56,
+     7.29,
+     5.53,
+     4.38,
+     4.03,
+     4.59,
+     5.99,
+     7.47,
+     10.09
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "wikidata"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     83.7411,
+     28.272
+    ]
+   },
+   "properties": {
+    "id": "modi",
+    "name": "Modi",
+    "river": "Modi Khola",
+    "basin": "Gandaki",
+    "district": "Parbat",
+    "capacity_mw": 14.8,
+    "voltage_kv": 132,
+    "owner": "NEA",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     10.05,
+     11.26,
+     12.97,
+     11.48,
+     8.05,
+     5.87,
+     3.88,
+     4.56,
+     5.2,
+     8.06,
+     10.33,
+     10.95
+    ],
+    "output_basis": "measured",
+    "sources": [
+     "nea-annual-2026",
+     "wri"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     85.04,
+     27.473
+    ]
+   },
+   "properties": {
+    "id": "kulekhani-iii",
+    "name": "Kulekhani III",
+    "river": "Kulekhani",
+    "basin": "Bagmati",
+    "district": "Makwanpur",
+    "capacity_mw": 14.0,
+    "voltage_kv": 132,
+    "owner": "NEA",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     2.58,
+     1.17,
+     0.6,
+     0.49,
+     0.46,
+     0.64,
+     0.53,
+     0.7,
+     1.03,
+     4.63,
+     2.89,
+     1.76
+    ],
+    "output_basis": "measured",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     84.12392,
+     28.3663
+    ]
+   },
+   "properties": {
+    "id": "madkyu-khola",
+    "name": "Madkyu Khola",
+    "river": "Madkyu Khola",
+    "basin": "Gandaki",
+    "district": "Kaski",
+    "capacity_mw": 13.0,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     8.79,
+     8.98,
+     8.51,
+     7.47,
+     6.36,
+     4.83,
+     3.82,
+     3.51,
+     4.0,
+     5.23,
+     6.51,
+     8.8
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "wikidata"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     82.815,
+     28.074
+    ]
+   },
+   "properties": {
+    "id": "jhimruk-khola",
+    "name": "Jhimruk Khola",
+    "river": "Jhimruk Khola",
+    "basin": "West Rapti",
+    "district": "Pyuthan",
+    "capacity_mw": 12.0,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     8.12,
+     8.29,
+     7.85,
+     6.89,
+     5.87,
+     4.46,
+     3.53,
+     3.24,
+     3.7,
+     4.82,
+     6.01,
+     8.12
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     86.331,
+     27.663
+    ]
+   },
+   "properties": {
+    "id": "upper-khimti",
+    "name": "Upper Khimti",
+    "river": "Khimti Khola",
+    "basin": "Koshi",
+    "district": "Ramechhap",
+    "capacity_mw": 12.0,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     8.12,
+     8.29,
+     7.85,
+     6.89,
+     5.87,
+     4.46,
+     3.53,
+     3.24,
+     3.7,
+     4.82,
+     6.01,
+     8.12
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     86.6,
+     27.59
+    ]
+   },
+   "properties": {
+    "id": "dudhkunda-khola",
+    "name": "Dudhkunda Khola",
+    "river": "Dudhkunda Khola",
+    "basin": "Koshi",
+    "district": "Solukhumbu",
+    "capacity_mw": 12.0,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     8.12,
+     8.29,
+     7.85,
+     6.89,
+     5.87,
+     4.46,
+     3.53,
+     3.24,
+     3.7,
+     4.82,
+     6.01,
+     8.12
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     80.857,
+     29.661
+    ]
+   },
+   "properties": {
+    "id": "upper-sanigad",
+    "name": "Upper Sanigad",
+    "river": "Sani Gad",
+    "basin": "Karnali",
+    "district": "Bajhang",
+    "capacity_mw": 10.7,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     7.24,
+     7.39,
+     7.0,
+     6.15,
+     5.24,
+     3.97,
+     3.15,
+     2.89,
+     3.3,
+     4.3,
+     5.36,
+     7.24
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     85.918,
+     27.781
+    ]
+   },
+   "properties": {
+    "id": "sunkoshi",
+    "name": "Sunkoshi",
+    "river": "Sun Koshi",
+    "basin": "Koshi",
+    "district": "Sindhupalchok",
+    "capacity_mw": 10.05,
+    "voltage_kv": 66,
+    "owner": "NEA",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     8.43,
+     8.32,
+     8.75,
+     9.14,
+     8.44,
+     7.51,
+     5.69,
+     4.68,
+     4.57,
+     6.72,
+     8.36,
+     7.23
+    ],
+    "output_basis": "measured",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     83.712,
+     28.236
+    ]
+   },
+   "properties": {
+    "id": "lower-modi-1",
+    "name": "Lower Modi 1",
+    "river": "Modi Khola",
+    "basin": "Gandaki",
+    "district": "Parbat",
+    "capacity_mw": 10.0,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     6.76,
+     6.91,
+     6.55,
+     5.75,
+     4.89,
+     3.71,
+     2.94,
+     2.7,
+     3.08,
+     4.02,
+     5.01,
+     6.77
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     84.917,
+     28.008
+    ]
+   },
+   "properties": {
+    "id": "ankhu-khola-1",
+    "name": "Ankhu Khola-1",
+    "river": "Ankhu Khola",
+    "basin": "Gandaki",
+    "district": "Dhading",
+    "capacity_mw": 8.4,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     5.68,
+     5.8,
+     5.5,
+     4.83,
+     4.11,
+     3.12,
+     2.47,
+     2.27,
+     2.59,
+     3.38,
+     4.21,
+     5.69
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     87.86917,
+     26.76583
+    ]
+   },
+   "properties": {
+    "id": "mai-cascade",
+    "name": "Mai Cascade",
+    "river": "Mai Khola",
+    "basin": "Kankai",
+    "district": "Ilam",
+    "capacity_mw": 7.0,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     4.73,
+     4.83,
+     4.58,
+     4.02,
+     3.43,
+     2.6,
+     2.06,
+     1.89,
+     2.16,
+     2.81,
+     3.51,
+     4.74
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "wikidata"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     86.31,
+     27.642
+    ]
+   },
+   "properties": {
+    "id": "upper-khimti-ii",
+    "name": "Upper Khimti II",
+    "river": "Khimti Khola",
+    "basin": "Koshi",
+    "district": "Ramechhap",
+    "capacity_mw": 7.0,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     4.73,
+     4.83,
+     4.58,
+     4.02,
+     3.43,
+     2.6,
+     2.06,
+     1.89,
+     2.16,
+     2.81,
+     3.51,
+     4.74
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     83.88348,
+     28.37161
+    ]
+   },
+   "properties": {
+    "id": "upper-mardi",
+    "name": "Upper Mardi",
+    "river": "Mardi Khola",
+    "basin": "Gandaki",
+    "district": "Kaski",
+    "capacity_mw": 7.0,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     4.73,
+     4.83,
+     4.58,
+     4.02,
+     3.43,
+     2.6,
+     2.06,
+     1.89,
+     2.16,
+     2.81,
+     3.51,
+     4.74
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "wikidata"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     84.68652,
+     28.13411
+    ]
+   },
+   "properties": {
+    "id": "daraudi-khola-a",
+    "name": "Daraudi Khola A",
+    "river": "Daraudi Khola",
+    "basin": "Gandaki",
+    "district": "Gorkha",
+    "capacity_mw": 6.0,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     4.06,
+     4.14,
+     3.93,
+     3.45,
+     2.94,
+     2.23,
+     1.76,
+     1.62,
+     1.85,
+     2.41,
+     3.01,
+     4.06
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "wikidata"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     87.96917,
+     27.0
+    ]
+   },
+   "properties": {
+    "id": "upper-mai-c",
+    "name": "Upper Mai C",
+    "river": "Mai Khola",
+    "basin": "Kankai",
+    "district": "Ilam",
+    "capacity_mw": 5.1,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     3.45,
+     3.52,
+     3.34,
+     2.93,
+     2.5,
+     1.89,
+     1.5,
+     1.38,
+     1.57,
+     2.05,
+     2.56,
+     3.45
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "wikidata"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     83.393,
+     28.09
+    ]
+   },
+   "properties": {
+    "id": "upper-hugdi-khola",
+    "name": "Upper Hugdi Khola",
+    "river": "Hugdi Khola",
+    "basin": "Gandaki",
+    "district": "Gulmi",
+    "capacity_mw": 5.0,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     3.38,
+     3.45,
+     3.27,
+     2.87,
+     2.45,
+     1.86,
+     1.47,
+     1.35,
+     1.54,
+     2.01,
+     2.51,
+     3.39
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "osm"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     83.88749,
+     28.34091
+    ]
+   },
+   "properties": {
+    "id": "mardi-khola",
+    "name": "Mardi Khola",
+    "river": "Mardi Khola",
+    "basin": "Gandaki",
+    "district": "Kaski",
+    "capacity_mw": 4.8,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     3.25,
+     3.32,
+     3.14,
+     2.76,
+     2.35,
+     1.78,
+     1.41,
+     1.3,
+     1.48,
+     1.93,
+     2.41,
+     3.25
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "wikidata"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     84.033,
+     28.17876
+    ]
+   },
+   "properties": {
+    "id": "bijayapur-1",
+    "name": "Bijayapur-1",
+    "river": "Bijayapur Khola",
+    "basin": "Gandaki",
+    "district": "Kaski",
+    "capacity_mw": 4.41,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     2.98,
+     3.05,
+     2.89,
+     2.53,
+     2.16,
+     1.64,
+     1.3,
+     1.19,
+     1.36,
+     1.77,
+     2.21,
+     2.99
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "wikidata"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     86.01611,
+     27.63056
+    ]
+   },
+   "properties": {
+    "id": "charnawati-khola",
+    "name": "Charnawati Khola",
+    "river": "Charnawati Khola",
+    "basin": "Koshi",
+    "district": "Dolakha",
+    "capacity_mw": 3.52,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     2.38,
+     2.43,
+     2.3,
+     2.02,
+     1.72,
+     1.31,
+     1.04,
+     0.95,
+     1.08,
+     1.42,
+     1.76,
+     2.38
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "wikidata"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     85.90833,
+     27.86667
+    ]
+   },
+   "properties": {
+    "id": "chaku-khola",
+    "name": "Chaku Khola",
+    "river": "Chaku Khola",
+    "basin": "Koshi",
+    "district": "Sindhupalchok",
+    "capacity_mw": 3.0,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     2.03,
+     2.07,
+     1.96,
+     1.72,
+     1.47,
+     1.11,
+     0.88,
+     0.81,
+     0.92,
+     1.21,
+     1.5,
+     2.03
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "wikidata"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     85.91944,
+     27.78194
+    ]
+   },
+   "properties": {
+    "id": "sunkoshi-small",
+    "name": "Sunkoshi Small",
+    "river": "Sunkoshi Khola",
+    "basin": "Koshi",
+    "district": "Sindhupalchok",
+    "capacity_mw": 2.5,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     1.69,
+     1.73,
+     1.64,
+     1.44,
+     1.22,
+     0.93,
+     0.74,
+     0.68,
+     0.77,
+     1.01,
+     1.25,
+     1.69
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "wikidata"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     83.4185,
+     28.2834
+    ]
+   },
+   "properties": {
+    "id": "daram-khola-a",
+    "name": "Daram Khola A",
+    "river": "Daram Khola",
+    "basin": "Gandaki",
+    "district": "Baglung",
+    "capacity_mw": 2.5,
+    "voltage_kv": null,
+    "owner": "Private",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     1.69,
+     1.73,
+     1.64,
+     1.44,
+     1.22,
+     0.93,
+     0.74,
+     0.68,
+     0.77,
+     1.01,
+     1.25,
+     1.69
+    ],
+    "output_basis": "modelled",
+    "sources": [
+     "nea-annual-2026",
+     "wikidata"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     83.9921,
+     28.2318
+    ]
+   },
+   "properties": {
+    "id": "seti",
+    "name": "Seti",
+    "river": "Seti Gandaki",
+    "basin": "Gandaki",
+    "district": "Kaski",
+    "capacity_mw": 1.5,
+    "voltage_kv": 11,
+    "owner": "NEA",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     1.3,
+     1.38,
+     1.31,
+     1.51,
+     1.45,
+     1.43,
+     1.28,
+     1.35,
+     1.39,
+     1.4,
+     1.28,
+     1.31
+    ],
+    "output_basis": "measured",
+    "sources": [
+     "nea-annual-2026",
+     "wikidata"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     83.96791,
+     28.19577
+    ]
+   },
+   "properties": {
+    "id": "fewa",
+    "name": "Fewa",
+    "river": "Fewa (canal)",
+    "basin": "Gandaki",
+    "district": "Kaski",
+    "capacity_mw": 1.0,
+    "voltage_kv": 11,
+    "owner": "NEA",
+    "status": "listed_operating",
+    "in_contingency": null,
+    "score": null,
+    "score_parts": null,
+    "monthly_output_mw": [
+     0.29,
+     0.2,
+     0.25,
+     0.16,
+     0.14,
+     0.22,
+     0.15,
+     0.11,
+     0.12,
+     0.17,
+     0.04,
+     0.0
+    ],
+    "output_basis": "measured",
+    "sources": [
+     "nea-annual-2026",
+     "wikidata"
+    ],
+    "updated_at": "2026-12-16"
+   }
+  }
+ ]
+}
