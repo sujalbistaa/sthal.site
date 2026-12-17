@@ -4,7 +4,7 @@
  * from the ground. Sun, shadow, cloud, water and film are worked out here, every frame.
  */
 import * as glsl from './shaders';
-import { breathe, pace } from '../gl';
+import { breathe, caughtUp, look, pace } from '../gl';
 import type { Ground } from './unpack';
 import { scenes, along, plantsAt, SIZE, type Light, type V3, type View } from './scenes';
 
@@ -373,7 +373,8 @@ export async function start(root: HTMLElement, canvas: HTMLCanvasElement) {
   let scale = 1;
   let sharp = 1;
   const DPR = Math.min(devicePixelRatio || 1, 2);
-  const cap = small ? 1e6 : 1.5e6;
+  const plain = small || navigator.vendor.startsWith('Apple');
+  const cap = small ? 1.2e6 : plain ? 1.9e6 : 1.5e6;
   let words: Word[] = [];
   let slim = false;
   const view = (i: number): View => (slim ? scenes[i]!.tall : scenes[i]!.wide);
@@ -405,7 +406,10 @@ export async function start(root: HTMLElement, canvas: HTMLCanvasElement) {
       fbs.push(f);
       return f;
     };
-    const samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES));
+    // Many phones cannot smooth this kind of picture, and asking anyway leaves it black.
+    // Safari can, but pays more than half its frames for it. Those get more pixels instead.
+    const can = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES) as Int32Array | null;
+    const samples = plain ? 0 : ([...(can ?? [])].find((n) => n <= 4) ?? 0);
     const ms = gl.createFramebuffer();
     fbs.push(ms);
     gl.bindFramebuffer(gl.FRAMEBUFFER, ms);
@@ -749,7 +753,7 @@ export async function start(root: HTMLElement, canvas: HTMLCanvasElement) {
     gl.uniform4f(P.print.u('uLook'), L.look[0] * (1 + flash * 0.5), L.look[1], L.look[2], L.look[3]);
     gl.uniform3fv(P.print.u('uTint'), L.tint);
     gl.uniform3fv(P.print.u('uShadow'), L.shadow);
-    gl.uniform4f(P.print.u('uScreen'), W, H, t, 0);
+    gl.uniform4f(P.print.u('uScreen'), W, H, t, plain ? 1 : 0);
     gl.uniform2f(P.print.u('uWeather'), L.rain, L.flakes);
     fill(null, W, H);
 
@@ -837,7 +841,14 @@ export async function start(root: HTMLElement, canvas: HTMLCanvasElement) {
     root.classList.add('still');
   });
   if (root.classList.contains('still')) return;
+  // The first frame makes the driver finish every program. Let it, then look at the second.
   draw(performance.now(), 0.016);
+  await caughtUp(gl);
+  draw(performance.now(), 0.016);
+  look(gl);
+  // The valley rises out of whichever photograph was standing in for it.
+  const photoNow = root.querySelector<HTMLImageElement>('.stop.on img')?.currentSrc;
+  if (photoNow) canvas.parentElement!.style.backgroundImage = `url('${photoNow}')`;
   root.classList.add('live');
   io.observe(root);
   if (import.meta.env.DEV) Object.assign(window, { __valley: { scenes, tune, along, heightAt, compose, info: () => ({ W, H, scale, w: screen?.w, h: screen?.h }) } });

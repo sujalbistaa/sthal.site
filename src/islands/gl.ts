@@ -14,6 +14,21 @@ export const QUAD = `#version 300 es
 out vec2 uv;
 void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); uv=p; gl_Position=vec4(p*2.-1.,0.,1.); }`;
 
+/** True where the visitor's device asks for less motion and they have not asked for it back. */
+export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.motion !== 'on';
+
+/** A driver can fail without saying so. A picture with nothing in it counts as a failure. */
+export function look(gl: WebGL2RenderingContext) {
+  const px = new Uint8Array(4);
+  const { drawingBufferWidth: w, drawingBufferHeight: h } = gl;
+  for (let i = 1; i < 6; i++)
+    for (let j = 1; j < 6; j++) {
+      gl.readPixels(Math.floor((w * i) / 6), Math.floor((h * j) / 6), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      if (px[0]! + px[1]! + px[2]! > 12) return;
+    }
+  throw new Error(`black picture, gl error ${gl.getError()}`);
+}
+
 /** Lets the page draw a frame. Setting a scene up in slices keeps the scroll smooth. */
 export const breathe = () =>
   new Promise<void>((ok) => {
@@ -24,13 +39,21 @@ export const breathe = () =>
     });
   });
 
+/** Resolves when the graphics chip has caught up, without making the page wait for it. */
+export async function caughtUp(gl: WebGL2RenderingContext) {
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  for (let i = 0; fence && i < 200 && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED; i++) await breathe();
+  gl.deleteSync(fence);
+}
+
 /**
  * Says how sharp a scene may be, from how fast its frames arrive. Fewer pixels, never fewer frames.
  * The first drop is a test: where it changes nothing (a phone saving power draws 30 a second
  * whatever we do), the full picture comes back and stays.
  */
-export function pace() {
-  const ladder = [0.62, 0.82, 0.66, 0.52, 0.42];
+export function pace(floor = 0) {
+  const ladder = [0.62, 0.82, 0.66, 0.52, 0.42].map((q) => Math.max(q, floor));
   let step = 0;
   let count = 0;
   let sum = 0;
@@ -175,10 +198,11 @@ export function stage(section: HTMLElement, make: () => Promise<(t: number, dt: 
         (err: unknown) => {
           failed = true;
           settle();
+          section.dataset.why = String(err);
           console.info('Scene not started:', err);
         },
       );
     },
-    { rootMargin: '120% 0px' },
+    { rootMargin: '250% 0px' },
   ).observe(section);
 }

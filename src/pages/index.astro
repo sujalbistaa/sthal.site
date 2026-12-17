@@ -130,6 +130,26 @@ const mouths = c.method.rivers.map((r) => ({ ...r, figure: values[r.figure] }));
 </Base>
 
 <script>
+  import { calm } from '../islands/gl';
+  // The first scroll is a promise to see the rest, so the big scenes start downloading then, quietly.
+  const line = (navigator as { connection?: { saveData?: boolean } }).connection;
+  if (!calm() && !line?.saveData)
+    addEventListener(
+      'scroll',
+      async () => {
+        const n = Math.min(innerWidth, innerHeight) < 600 ? 1024 : 2048;
+        const get = (url: string) => fetch(url, { priority: 'low' } as RequestInit).then((r) => r.blob()).catch(() => undefined);
+        void import('../islands/valley');
+        await Promise.all([get(`/data/valley/ground-${n}.bin`), get('/data/valley/water.bin'), get(`/data/valley/photo-${n * 2}.avif`)]);
+        void import('../islands/report');
+        void import('../islands/river');
+        await Promise.all(['valley.avif', 'lake.webp', 'dam.webp'].map((f) => get(`/images/report-${f}`)));
+      },
+      { once: true, passive: true },
+    );
+  // sthal.site/?check says what this device can draw and what stopped it.
+  if (location.search === '?check') void import('../islands/check').then((m) => m.check());
+
   // The hero figure counts up once, the first time it is seen.
   const el = document.querySelector<HTMLElement>('[data-count]');
   if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

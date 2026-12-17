@@ -76,7 +76,7 @@ const cited = [...new Set(risks.flatMap((r) => r.from))];
       <p class="what">{who}. {text}</p>
     </header>
     <div class="hold" data-hold aria-hidden="true"></div>
-    <img class="photo" src="/images/study-report.webp" alt="" width="1600" height="900" loading="lazy" />
+    <img class="photo" src="/images/study-report.webp" srcset="/images/study-report-1000.webp 1000w, /images/study-report.webp 2000w" sizes="100vw" alt="" width="1600" height="900" loading="lazy" />
     <section class="risks">
       <h4>{data.plant}. {question}.</h4>
       <p>{data.facts}</p>
@@ -90,7 +90,7 @@ const cited = [...new Set(risks.flatMap((r) => r.from))];
 </article>
 
 <script>
-  import { stage } from '../islands/gl';
+  import { calm, stage } from '../islands/gl';
   import type { Copy } from '../islands/report';
   const root = document.querySelector<HTMLElement>('[data-report]');
   const canvas = root?.querySelector('canvas');
@@ -99,7 +99,7 @@ const cited = [...new Set(risks.flatMap((r) => r.from))];
       const r = root.getBoundingClientRect();
       return Math.min(Math.max(-r.top / Math.max(r.height - innerHeight, 1), 0), 1);
     };
-    stage(root, async () => (await import('../islands/report')).report(root, canvas, JSON.parse(root.dataset.report!) as Copy, at), '(max-height: 30rem), (prefers-reduced-motion: reduce)');
+    stage(root, async () => (await import('../islands/report')).report(root, canvas, JSON.parse(root.dataset.report!) as Copy, at), calm() ? 'all' : '(max-height: 30rem)');
   }
 </script>
 
@@ -167,6 +167,17 @@ const cited = [...new Set(risks.flatMap((r) => r.from))];
     .pin {
       top: min(0px, 100svh - 46rem);
       min-height: 46rem;
+    }
+    /* A photograph of the report, until the report itself is on the table */
+    .hold {
+      grid-area: 2 / 1;
+    }
+    .report:not(.still, .live) .photo {
+      display: block;
+      grid-area: 2 / 1;
+      align-self: center;
+      width: calc(100% + 2 * var(--edge));
+      margin-inline: calc(-1 * var(--edge));
     }
   }
   @media (max-width: 47.99rem) {
@@ -238,14 +249,6 @@ const cited = [...new Set(risks.flatMap((r) => r.from))];
     }
     .fine {
       font-size: 0.875rem;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .report {
-      height: auto;
-    }
-    .pin {
-      position: relative;
     }
   }
   @media (scripting: none) {

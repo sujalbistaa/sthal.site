@@ -4,6 +4,7 @@
  */
 const head = `#version 300 es
 precision highp float;
+precision highp sampler2D;
 precision highp sampler3D;
 `;
 
@@ -401,9 +402,20 @@ vec3 film(vec3 v) {
   v = (clamp(log2(max(v, 1e-10)), -12.47393, 4.026069) + 12.47393) / 16.5;
   vec3 a = v * v, b = a * a; v = 15.5 * b * a - 40.14 * b * v + 31.96 * b - 6.868 * a * v + .4298 * a + .1191 * v - .00232;
   return v; }
+/* Finds an edge by its brightness and blurs along it, never across. */
+float lit(vec3 c) { float l = dot(c, vec3(.3, .59, .11)) * uLook.x; return l / (1. + l); }
+vec3 soft(vec2 u) {
+  vec2 px = 1. / vec2(textureSize(uPicture, 0)); vec3 m = texture(uPicture, u).rgb;
+  float a = lit(texture(uPicture, u + vec2(-1, 1) * px).rgb), b = lit(texture(uPicture, u + px).rgb), c = lit(texture(uPicture, u - px).rgb), d = lit(texture(uPicture, u + vec2(1, -1) * px).rgb), e = lit(m);
+  float lo = min(e, min(min(a, b), min(c, d))), hi = max(e, max(max(a, b), max(c, d)));
+  if (hi - lo < max(.03, hi * .11)) return m;
+  vec2 w = vec2(c + d - a - b, a + c - b - d); float k = 1. / (min(abs(w.x), abs(w.y)) + max((a + b + c + d) * .03, .008)); w = clamp(w * k, -8., 8.) * px;
+  vec3 n = .5 * (texture(uPicture, u - w / 6.).rgb + texture(uPicture, u + w / 6.).rgb);
+  vec3 f = n * .5 + .25 * (texture(uPicture, u - w * .5).rgb + texture(uPicture, u + w * .5).rgb);
+  float l = lit(f); return l < lo || l > hi ? n : f; }
 void main() {
   vec2 q = vUv - .5; float asp = uScreen.x / uScreen.y;
-  vec3 c = texture(uPicture, vUv).rgb; vec3 b = texture(uBloom, vUv).rgb;
+  vec3 c = uScreen.w > 0. ? soft(vUv) : texture(uPicture, vUv).rgb; vec3 b = texture(uBloom, vUv).rgb;
   c = mix(c, b, uLook.y);
   if (uWeather.x > 0.) { float r = 0.; for (float i = 0.; i < 3.; i++) { float k = 1. + i * .7; vec2 p = vec2(vUv.x * asp + vUv.y * .13, vUv.y) * vec2(70., 2.6) * k; p.y += uScreen.z * (5.5 + i * 1.2); vec2 c2 = floor(p); p.y += hash(vec2(c2.x, i)) * 9.; c2 = floor(p); vec2 f = fract(p); float h = hash(c2 + i * 17.); r += step(.72, h) * smoothstep(.5, .0, abs(f.x - .5) * 6.) * smoothstep(0., .5, f.y) * smoothstep(1., .5, f.y) / k; } c += r * uWeather.x * (b * .5 + .02); }
   if (uWeather.y > 0.) { float r = 0.; for (float i = 0.; i < 5.; i++) { float k = 5. + i * 5.; vec2 p = vec2(vUv.x * asp, vUv.y) * k; p += vec2(sin(uScreen.z * .4 + i * 2.) * .5 + uScreen.z * .12 * (i + 1.), uScreen.z * (1.1 + i * .22)); vec2 c2 = floor(p); vec2 f = fract(p) - .5; vec2 d = vec2(hash(c2 + i * 7.), hash(c2 + 3. + i * 13.)) - .5; float s = .02 + .05 * hash(c2 + 9.); r += smoothstep(s, s * .3, length(f - d * .75)) * step(.45, hash(c2 + i)) * (.35 + .65 / (i + 1.)); } c += r * uWeather.y * (b * .6 + .12); }

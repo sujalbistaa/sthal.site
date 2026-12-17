@@ -6,6 +6,8 @@
  *
  * Nothing loops. The canvas sleeps as soon as the water is still.
  */
+import { calm } from './gl';
+
 interface Data {
   /** name, range, generated, exported, imported; formatted for display */
   months: string[][];
@@ -67,7 +69,11 @@ if (section && canvas && ctx) {
   const scale = $('.scale');
   const bars = [...scale.children];
   const steps = [...section.querySelectorAll('[data-step]')];
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const still = {
+    get matches() {
+      return calm();
+    },
+  };
   const wide = matchMedia('(min-width: 64rem)');
   const css = getComputedStyle(document.documentElement);
   const token = (name: string) => css.getPropertyValue(name).trim();
@@ -416,7 +422,7 @@ if (section && canvas && ctx) {
   Promise.all([document.fonts.load('500 100px "Noto Deva"', data.words[0]), document.fonts.load('400 14px Absans')]).finally(() => {
     new ResizeObserver(layout).observe(pin);
   });
-  still.addEventListener('change', settle);
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', settle);
 
   // A one-pixel line at the top of the viewport decides which month we are in.
   const observer = new IntersectionObserver(

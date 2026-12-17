@@ -3,7 +3,7 @@
  * The current is worked out every frame: it has to go round the letters, the rocks, the banks and the
  * button, and the foam goes where it goes. The picture is a drone's: straight down, low sun.
  */
-import { breathe, kit, pace, type Target } from './gl';
+import { breathe, calm, caughtUp, kit, look, pace, type Target } from './gl';
 
 const HEAD = `#version 300 es
 precision highp float; precision highp sampler2D;
@@ -205,7 +205,7 @@ const COPY = `${HEAD}uniform sampler2D uT; void main(){ o=texture(uT,uv); }`;
 const MASK = `${HEAD}uniform sampler2D uWord,uGround; void main(){ float h=texture(uGround,uv).r; float s=max(step(.4,texture(uWord,uv).r),step(-1.5,h)); o=vec4(s,clamp(-h/60.,0.,1.),0,1); }`;
 
 export async function river(section: HTMLElement, canvas: HTMLCanvasElement) {
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = calm();
   await document.fonts.load('600 100px Galgo');
   const { gl, program, ready, texture, target, drop, bind, into, quad } = kit(canvas);
   const p = {
@@ -420,6 +420,9 @@ export async function river(section: HTMLElement, canvas: HTMLCanvasElement) {
     run(6);
   }
   paint();
+  await caughtUp(gl);
+  paint();
+  look(gl);
   let wait = 0;
   let stale = false;
   new ResizeObserver(() => {

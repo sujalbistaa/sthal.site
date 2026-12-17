@@ -50,7 +50,8 @@ void main(){
   if(uPass==0){ vec3 q=uLight*p; gl_Position=vec4(q.xy/1.75,q.z*.35,1.); return; }
   vec3 q=p-uEye; float z=dot(q,uF); gl_Position=vec4(dot(q,uR)*uLens.z+uLens.x*z,dot(q,uU)*uLens.w+uLens.y*z,1.0833*z-1.0417,z);
 }`;
-const FRAG = `#version 300 es
+/* Fewer rays on a phone: the pixels are finer there, so the grain still melts into a soft edge. */
+const frag = (near: number, far: number) => `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 in vec2 st; in vec3 wp,wn; in float spine; out vec4 o;
 uniform sampler2D uA,uB,uShade; uniform mat3 uLight; uniform vec3 uEye; uniform int uPass,uKind; uniform float uTime,uTurn; uniform vec4 uBook; uniform vec2 uYaw;
@@ -60,9 +61,9 @@ float fb(vec2 p){ return .5*vn(p)+.25*vn(p*2.03+3.)+.125*vn(p*4.1+7.)+.0625*vn(p
 const vec3 SUN=vec3(-.4915,.4468,.7477);
 float shade(vec3 p,vec3 n){
   vec3 q=uLight*(p+n*.0035); vec2 c=q.xy/1.75*.5+.5; float me=q.z*.35*.5+.5; float a=6.283*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));
-  float bl=0.,nb=0.; for(int i=0;i<10;i++){ float r=sqrt((float(i)+.5)/10.)*.028,t=a+float(i)*2.4; float d=texture(uShade,c+r*vec2(cos(t),sin(t))).r; if(d<me-.0012){bl+=d;nb+=1.;} }
+  float bl=0.,nb=0.; for(int i=0;i<${near};i++){ float r=sqrt((float(i)+.5)/${near}.)*.028,t=a+float(i)*2.4; float d=texture(uShade,c+r*vec2(cos(t),sin(t))).r; if(d<me-.0012){bl+=d;nb+=1.;} }
   if(nb<.5) return 1.; float w=clamp((me-bl/nb)*.42,.0011,.03); float s=0.;
-  for(int i=0;i<22;i++){ float r=sqrt((float(i)+.5)/22.)*w,t=a+float(i)*2.4; s+=step(me-.0012,texture(uShade,c+r*vec2(cos(t),sin(t))).r); } return s/22.; }
+  for(int i=0;i<${far};i++){ float r=sqrt((float(i)+.5)/${far}.)*w,t=a+float(i)*2.4; s+=step(me-.0012,texture(uShade,c+r*vec2(cos(t),sin(t))).r); } return s/${far}.; }
 /* Morning through a window, with a tree outside it */
 float window(vec3 p){
   vec2 g=p.xy-SUN.xy/SUN.z*p.z; g=mat2(.906,.423,-.423,.906)*(g+vec2(.12,.16)); g.x+=g.y*.18;
@@ -87,7 +88,7 @@ void main(){
     vec2 tuv=front?st:vec2(1.-st.x,st.y); alb=front?texture(uA,tuv).rgb:texture(uB,tuv).rgb; alb=pow(alb,vec3(2.2)); alb*=vec3(.955,.945,.925)*(.985+.03*vn(wp.xy*260.)); gloss=.018;
     ao=1.-.60*exp(-spine*26.)-.14*exp(-spine*7.); 
   }
-  float lamp=window(wp); float ndl=dot(n,SUN); float s=shade(wp,n);
+  float lamp=window(wp); float ndl=dot(n,SUN); float s=ndl>0.?shade(wp,n):0.;
   vec3 sun=vec3(1.23,1.13,.98)*lamp; vec3 sky=vec3(.30,.335,.385)*(.62+.38*n.z);
   vec3 c=alb*(sun*max(ndl,0.)*s+sky*ao);
   /* Light through the sheet */
@@ -357,8 +358,10 @@ export async function report(section: HTMLElement, canvas: HTMLCanvasElement, d:
     });
   const [valley, lake, dam] = await Promise.all([image('valley'), image('lake'), image('dam'), document.fonts.load('600 100px Galgo'), document.fonts.load('400 20px Absans')]);
   const pic: Pictures = { valley: valley!, lake: lake!, dam: dam! };
-  const { gl, program, ready, texture } = kit(canvas, { antialias: true, depth: true });
-  const p = program(FRAG, VERT);
+  // Safari pays for smoothed edges with most of its frames, and fine pixels do not need them.
+  const small = Math.min(innerWidth, innerHeight) < 600;
+  const { gl, program, ready, texture } = kit(canvas, { antialias: devicePixelRatio < 1.5, depth: true });
+  const p = program(small ? frag(5, 9) : frag(6, 12), VERT);
   await ready();
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
 
@@ -378,7 +381,7 @@ export async function report(section: HTMLElement, canvas: HTMLCanvasElement, d:
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const sheet = () => gl.drawArrays(gl.TRIANGLES, 0, verts.length / 2);
 
-  const SH = 1536;
+  const SH = small ? 1024 : 1536;
   const shade = texture();
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
@@ -539,7 +542,7 @@ export async function report(section: HTMLElement, canvas: HTMLCanvasElement, d:
     wide = W >= 1024;
     const r = hold.getBoundingClientRect();
     pageH = Math.round(wide ? Math.min(H * 0.79, H - 165, (W * 0.86) / 1.5) : Math.max(160, Math.min(r.height * 0.94, (Math.min(W, 620) - 32) / 0.75)));
-    const k = Math.min(devicePixelRatio, 2, Math.sqrt(5.2e6 / (W * H))) * quality;
+    const k = Math.min(devicePixelRatio, 2, Math.sqrt(4.2e6 / (W * H))) * quality;
     canvas.width = Math.round(W * k);
     canvas.height = Math.round(H * k);
     return Math.abs(was - pageH) > 2 ? print() : undefined;
@@ -559,8 +562,11 @@ export async function report(section: HTMLElement, canvas: HTMLCanvasElement, d:
 
   let scroll = at();
   let time = 0;
-  const keepUp = pace();
+  const keepUp = pace(small ? 0.75 : 0.6);
   let first = true;
+  let cast = -1;
+  let rest = false;
+  let castWide = wide;
   const LEAVES = COUNT + 1;
   return (_t: number, dt: number, gap: number) => {
     const q = keepUp(gap);
@@ -575,6 +581,8 @@ export async function report(section: HTMLElement, canvas: HTMLCanvasElement, d:
     time += dt;
     scroll += (at() - scroll) * (first ? 1 : 1 - Math.exp(-dt * 10));
     first = false;
+    // Only the light moves while nobody scrolls. Half the frames are plenty, and kinder to the battery.
+    if (!q && Math.abs(at() - scroll) < 2e-5 && (rest = !rest)) return;
     const k = scroll * (LEAVES + 0.35);
     const turn = Array.from({ length: LEAVES }, (_, i) => ease(i + 0.22, i + 0.86, k));
     const open = turn[0]!;
@@ -627,6 +635,14 @@ export async function report(section: HTMLElement, canvas: HTMLCanvasElement, d:
     };
     const all = (pass: number) => {
       gl.uniform1i(p.u('uPass'), pass);
+      const T = 0.0035;
+      const base = 0.006;
+      // From the top down, so nothing that is covered gets painted. The last page never turns.
+      leaf(2, turn[0]!, base + (COUNT + 6) * T, 0.004, 1, 0.75 + ins, 1 + ins * 2, cover);
+      for (let i = 1; i <= COUNT; i++) leaf(1, turn[i]!, base + (4 + COUNT + 1 - i) * T, base + i * T, 0, 0.75, 1, front[i - 1], back[i - 1]);
+      leaf(1, 0, base + 4 * T, 0, 0, 0.75, 1, front[COUNT], back[COUNT - 1]);
+      for (let s = 3; s >= 0; s--) leaf(1, 0, base + s * T, 0, 0, 0.75 - s * 0.0012, 1 - s * 0.0016, front[COUNT], back[COUNT - 1]);
+      leaf(2, 0, 0.004, 0.004, 1, 0.75 + ins, 1 + ins * 2, cover);
       if (pass) {
         gl.uniform1i(p.u('uMode'), 0);
         gl.uniform1i(p.u('uKind'), 0);
@@ -634,22 +650,19 @@ export async function report(section: HTMLElement, canvas: HTMLCanvasElement, d:
         gl.uniform4f(p.u('uSize'), -6, -5, 12, 10);
         sheet();
       }
-      const T = 0.0035;
-      const base = 0.006;
-      // Boards, then leaves from the bottom up. The last page never turns.
-      leaf(2, 0, 0.004, 0.004, 1, 0.75 + ins, 1 + ins * 2, cover);
-      for (let s = 0; s < 4; s++) leaf(1, 0, base + s * T, 0, 0, 0.75 - s * 0.0012, 1 - s * 0.0016, front[COUNT], back[COUNT - 1]);
-      leaf(1, 0, base + 4 * T, 0, 0, 0.75, 1, front[COUNT], back[COUNT - 1]);
-      for (let i = COUNT; i > 0; i--) leaf(1, turn[i]!, base + (4 + COUNT + 1 - i) * T, base + i * T, 0, 0.75, 1, front[i - 1], back[i - 1]);
-      leaf(2, turn[0]!, base + (COUNT + 6) * T, 0.004, 1, 0.75 + ins, 1 + ins * 2, cover);
     };
     gl.enable(gl.DEPTH_TEST);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, shadeF);
-    gl.viewport(0, 0, SH, SH);
-    gl.clear(gl.DEPTH_BUFFER_BIT);
-    gl.activeTexture(gl.TEXTURE2);
-    gl.bindTexture(gl.TEXTURE_2D, null);
-    all(0);
+    // Shadows only change when something moves.
+    if (Math.abs(k - cast) > 1e-4 || wide !== castWide) {
+      cast = k;
+      castWide = wide;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, shadeF);
+      gl.viewport(0, 0, SH, SH);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      all(0);
+    }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);

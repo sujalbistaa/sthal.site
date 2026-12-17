@@ -11,16 +11,20 @@ interface Props {
   intro: string;
   ground: string;
   jump: string;
+  play: string;
   end: string[];
   factors: { name: string; text: string; fact: string; source?: SourceId }[];
 }
-const { title, intro, ground, jump, end, factors } = Astro.props;
+const { title, intro, ground, jump, play, end, factors } = Astro.props;
 const [wet, dry] = [monthly[11]!.generated, monthly[7]!.generated];
 const fill = (s: string) => s.replace('{wet}', num(wet)).replace('{dry}', num(dry)).replace('{total}', String(plants.length));
 const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id) => plants.find((p) => p.properties.id === id)!.properties);
 ---
 
 <section class="valley" id="score" data-valley data-fill={(dry / wet).toFixed(3)} style={`--fill:${(dry / wet).toFixed(3)}`} data-at="0" aria-labelledby="score-title">
+  <script is:inline>
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.motion !== 'on') document.currentScript.parentElement.classList.add('still');
+  </script>
   <div class="pin">
     <canvas aria-hidden="true"></canvas>
     <div class="pins" aria-hidden="true">
@@ -34,9 +38,9 @@ const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id
   </div>
 
   <div class="stops">
-    <div class="stop intro" data-stop>
+    <div class="stop intro on" data-stop>
       <h2 id="score-title">{title}</h2>
-      <div class="words"><p class="say"><span>{intro}</span></p><p class="jump"><a href="#found">{jump}</a></p></div>
+      <div class="words"><p class="say"><span>{intro}</span></p><button type="button" class="play" data-play hidden>{play}</button><p class="jump"><a href="#found">{jump}</a></p></div>
     </div>
     <ol>
       {factors.map((f, i) => (
@@ -65,27 +69,42 @@ const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id
 </section>
 
 <script>
+  import { calm } from '../islands/gl';
   const root = document.querySelector<HTMLElement>('[data-valley]');
   const canvas = root?.querySelector('canvas');
-  if (root && canvas && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-    const still = () => root.classList.add('still');
-    const line = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    // A few megabytes of valley are not worth a slow or metered line. The photographs say the same.
-    if (line?.saveData || /2g|3g/.test(line?.effectiveType ?? '')) still();
-    else
-      new IntersectionObserver(
-        ([e], io) => {
-          if (!e?.isIntersecting) return;
-          io.disconnect();
-          import('../islands/valley').then((m) => m.start(root, canvas)).catch((e) => (console.error(e), still()));
-          // Too slow, and nobody is looking yet: settle for the photographs.
-          setTimeout(() => {
-            const { top, bottom } = root.getBoundingClientRect();
-            if (!root.classList.contains('live') && (top > innerHeight || bottom < 0)) still();
-          }, 12000);
-        },
-        { rootMargin: '250% 0px' },
-      ).observe(root);
+  if (root && canvas && calm()) {
+    // Battery savers ask for stillness on the visitor's behalf. They can have the film back.
+    const play = root.querySelector<HTMLButtonElement>('[data-play]')!;
+    play.hidden = false;
+    play.addEventListener('click', () => {
+      localStorage.setItem('motion', 'on');
+      history.replaceState(null, '', '#score');
+      location.reload();
+    });
+  } else if (root && canvas) {
+    new IntersectionObserver(
+      ([e], io) => {
+        if (!e?.isIntersecting) return;
+        io.disconnect();
+        import('../islands/valley')
+          .then((m) => m.start(root, canvas))
+          .catch((e) => {
+            root.dataset.why = String(e);
+            console.info('Valley not started:', e);
+            root.classList.add('still');
+          });
+      },
+      { rootMargin: '500% 0px' },
+    ).observe(root);
+    // Until then the same seven views stand in as photographs, each in its place.
+    const stops = [...root.querySelectorAll('[data-stop]')];
+    const wait = () => {
+      if (root.classList.contains('live') || root.classList.contains('still')) return removeEventListener('scroll', wait);
+      const r = root.getBoundingClientRect();
+      const at = Math.round(Math.min(Math.max(-r.top / (r.height - innerHeight), 0), 1) * (stops.length - 1));
+      stops.forEach((s, i) => s.classList.toggle('on', i === at));
+    };
+    addEventListener('scroll', wait, { passive: true });
     const go = (i: number) => {
       const top = root.getBoundingClientRect().top + scrollY;
       scrollTo({ top: top + ((root.offsetHeight - innerHeight) * i) / 7 });
@@ -133,6 +152,18 @@ const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id
   .note {
     margin-top: var(--s-24);
     max-width: 25em;
+  }
+  .play {
+    margin-top: var(--s-24);
+    min-height: 3.25rem;
+    padding-inline: var(--s-24);
+    border-radius: var(--r-control);
+    background: var(--marigold);
+    color: var(--ink);
+    font: inherit;
+  }
+  .play[hidden] {
+    display: none;
   }
   .jump {
     margin-top: var(--s-16);
@@ -201,7 +232,7 @@ const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id
   }
 
   /* The flight */
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  @media (scripting: enabled) {
     .valley:not(.still) {
       height: calc(100svh * 11.5);
     }
@@ -231,9 +262,6 @@ const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id
       .pin {
         background-image: url('/images/valley-0-tall.webp');
       }
-    }
-    .valley:not(.live) .stop.intro {
-      opacity: 1;
     }
     .pin::after {
       content: '';
@@ -363,9 +391,22 @@ const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id
     .valley:not(.still) .words {
       width: fit-content;
     }
-    .valley:not(.still) .stop picture,
-    .valley:not(.still) .stop::before {
+    .valley.live:not(.still) .stop picture,
+    .valley:not(.still) .stop:not(.on) picture,
+    .valley.live:not(.still) .stop::before {
       display: none;
+    }
+    .valley:not(.still, .live) .stop {
+      inset: 0;
+      display: grid;
+      align-content: space-between;
+      padding-top: var(--s-64);
+    }
+    .valley:not(.still, .live) .stop.intro {
+      align-content: end;
+    }
+    .valley:not(.still, .live) .stop.on {
+      opacity: 1;
     }
     .valley:not(.still) .stop.end {
       inset: 0 auto 0 0;
@@ -373,8 +414,9 @@ const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id
       align-content: center;
       padding-right: 0;
     }
-    /* The headings stand in the valley. Screen readers still get them here. */
-    .valley:not(.still) :is(h2, h3) {
+    /* The headings stand in the valley, and the first one in its photograph too. Screen readers still get them here. */
+    .valley:not(.still) h2,
+    .valley.live:not(.still) h3 {
       position: absolute;
       width: 1px;
       height: 1px;
