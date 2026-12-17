@@ -1,6 +1,6 @@
 ---
-title: About. Sthal
-description: Sthal is a site-intelligence company for Nepal’s hydropower.
+title: About · Sthal
+description: "Sthal means site. We study the places where Nepal makes power, and work out what else could stand there, from the river and the line to the fault and the law."
 heading: Sthal means site.
 lead: We study the places where Nepal makes power, and work out what else could stand there.
 why:

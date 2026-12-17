@@ -1,6 +1,6 @@
 ---
-title: Request a site study. Sthal
-description: Tell us the plant, river or region. We will reply by email.
+title: Request a site study · Sthal
+description: "Tell us what you are trying to decide about a hydropower site in Nepal. A plant name or a river is enough to start, and we will reply to you by email."
 heading: Request a site study
 lead: Tell us what you are trying to decide. A plant name or a river is enough to start.
 privacy: We use this only to reply to you.

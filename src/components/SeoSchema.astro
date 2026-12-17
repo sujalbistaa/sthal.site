@@ -1,0 +1,32 @@
+---
+/** Tells search engines that the site and the company are both called Sthal. Home page only. */
+interface Props {
+  description: string;
+}
+const home = 'https://sthal.site/';
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${home}#website`,
+      name: 'Sthal',
+      alternateName: ['स्थल', 'sthal.site'],
+      url: home,
+      publisher: { '@id': `${home}#organization` },
+    },
+    {
+      '@type': 'Organization',
+      '@id': `${home}#organization`,
+      name: 'Sthal',
+      url: home,
+      logo: `${home}brand/favicon-512.png`,
+      description: Astro.props.description,
+      // TODO: add the real profile addresses once they exist: LinkedIn, X, GitHub, Crunchbase.
+      sameAs: [],
+    },
+  ],
+};
+---
+
+<script is:inline type="application/ld+json" set:html={JSON.stringify(graph).replace(/</g, '\\u003c')} />

@@ -1,9 +1,9 @@
 ---
-title: Sthal. Site intelligence for Nepal’s hydropower
-description: Nepal spills power every monsoon. We score hydropower sites for data centers, power producers and lenders.
+title: Sthal · Site intelligence for Nepal’s hydropower
+description: "Sthal scores Nepal’s hydropower plants as sites for data centers: curtailed energy, legal eligibility, fiber, flood, earthquake hazard and winter output."
 hero:
   headline: ["Nepal spills power every monsoon.", "We find where it should go."]
-  lead: We score hydropower plants as sites for data centers, one river at a time.
+  lead: Sthal scores hydropower plants as sites for data centers, one river at a time.
   primary: Request a site study
   quiet: Explore the atlas
   tally: "{mapped} MW of Nepal’s {installed}, on one map. The bigger the dot, the bigger the plant."

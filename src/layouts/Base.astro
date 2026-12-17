@@ -10,7 +10,9 @@ interface Props {
   noindex?: boolean;
 }
 const { title, description, footer = true, noindex = false } = Astro.props;
-const og = Astro.site ? new URL('/images/og.png', Astro.site).href : '/images/og.png';
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL('/images/og.png', Astro.site).href;
+const verification = import.meta.env.PUBLIC_GSC_VERIFICATION;
 ---
 
 <!doctype html>
@@ -22,12 +24,17 @@ const og = Astro.site ? new URL('/images/og.png', Astro.site).href : '/images/og
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
-    {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />}
+    <link rel="canonical" href={canonical} />
+    {verification && <meta name="google-site-verification" content={verification} />}
     <meta name="author" content="Sujal Bist" />
-    <meta name="theme-color" content="#FAFAF8" />
-    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
-    <link rel="alternate icon" href="/brand/favicon-32.png" sizes="32x32" type="image/png" />
+    {/* Google Search shows PNG icons only, so they come first. */}
+    <link rel="icon" type="image/png" sizes="192x192" href="/brand/favicon-192.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/brand/favicon-96.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/brand/favicon-48.png" />
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <meta name="theme-color" content="#FAFAF8" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href="/fonts/absans-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/galgo-600.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
@@ -37,7 +44,7 @@ const og = Astro.site ? new URL('/images/og.png', Astro.site).href : '/images/og
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    {Astro.site && <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />}
+    <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content="Sthal" />
     {/* Pages are fetched as you reach for their links, so they open at once. */}
     <script is:inline type="speculationrules" set:html={JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*\\?*' } }] }, eagerness: 'moderate' }] })} />

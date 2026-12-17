@@ -1,6 +1,6 @@
 ---
-title: Method. Sthal
-description: Where Sthal’s data comes from, how each factor is judged, and what we don’t know yet.
+title: Method · Sthal
+description: "Where Sthal’s hydropower data comes from, which figures are measured and which are modelled, how the six factors are judged, and what we still don’t know."
 heading: Method
 lead: Where the numbers come from, what we do with them, and what we still don’t know.
 sections:

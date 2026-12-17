@@ -12,6 +12,7 @@ import Report from '../components/Report.astro';
 import Shortlist from '../components/Shortlist.astro';
 import NumberSources from '../components/NumberSources.astro';
 import River from '../components/River.astro';
+import SeoSchema from '../components/SeoSchema.astro';
 import Valley from '../components/Valley.astro';
 import SourceNote from '../components/SourceNote.astro';
 import { figures, type SourceId } from '../content/sources';
@@ -52,6 +53,7 @@ const mouths = c.method.rivers.map((r) => ({ ...r, figure: values[r.figure] }));
 ---
 
 <Base title={c.title} description={c.description}>
+  <SeoSchema slot="head" description={c.hero.lead} />
   <MapBase />
 
   <section class="hero">

@@ -1,6 +1,6 @@
 ---
-title: Atlas of Nepal’s hydropower plants. Sthal
-description: A map of operating hydropower plants in Nepal, with river, basin, capacity and monthly output.
+title: Atlas of Nepal’s hydropower plants · Sthal
+description: "A map of operating hydropower plants in Nepal. See each plant’s river, basin, capacity and monthly output, and filter by basin, size or voltage."
 heading: Atlas
 empty: No plant matches these filters.
 notes:

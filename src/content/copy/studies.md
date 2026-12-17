@@ -1,6 +1,6 @@
 ---
-title: Studies. Sthal
-description: Three studies of Nepal’s hydropower sites, for investors, power producers and lenders.
+title: Studies · Sthal
+description: "Three studies of Nepal’s hydropower sites: a Site Shortlist for investors, a Curtailment Assessment for power producers and a Lender Risk Report for banks."
 heading: "Three studies.\nOne question each."
 lead: Each one ends in a decision you can defend.
 items:
