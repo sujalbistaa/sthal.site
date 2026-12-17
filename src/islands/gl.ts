@@ -14,8 +14,8 @@ export const QUAD = `#version 300 es
 out vec2 uv;
 void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); uv=p; gl_Position=vec4(p*2.-1.,0.,1.); }`;
 
-/** True where the visitor's device asks for less motion and they have not asked for it back. */
-export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.motion !== 'on';
+/** The scenes play for everyone. True only once a visitor has asked for photographs instead. */
+export const calm = () => document.documentElement.dataset.motion === 'off';
 
 /** A driver can fail without saying so. A picture with nothing in it counts as a failure. */
 export function look(gl: WebGL2RenderingContext) {

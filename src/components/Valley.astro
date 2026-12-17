@@ -12,10 +12,11 @@ interface Props {
   ground: string;
   jump: string;
   play: string;
+  stop: string;
   end: string[];
   factors: { name: string; text: string; fact: string; source?: SourceId }[];
 }
-const { title, intro, ground, jump, play, end, factors } = Astro.props;
+const { title, intro, ground, jump, play, stop, end, factors } = Astro.props;
 const [wet, dry] = [monthly[11]!.generated, monthly[7]!.generated];
 const fill = (s: string) => s.replace('{wet}', num(wet)).replace('{dry}', num(dry)).replace('{total}', String(plants.length));
 const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id) => plants.find((p) => p.properties.id === id)!.properties);
@@ -23,7 +24,7 @@ const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id
 
 <section class="valley" id="score" data-valley data-fill={(dry / wet).toFixed(3)} style={`--fill:${(dry / wet).toFixed(3)}`} data-at="0" aria-labelledby="score-title">
   <script is:inline>
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.motion !== 'on') document.currentScript.parentElement.classList.add('still');
+    if (document.documentElement.dataset.motion === 'off') document.currentScript.parentElement.classList.add('still');
   </script>
   <div class="pin">
     <canvas aria-hidden="true"></canvas>
@@ -40,7 +41,7 @@ const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id
   <div class="stops">
     <div class="stop intro on" data-stop>
       <h2 id="score-title">{title}</h2>
-      <div class="words"><p class="say"><span>{intro}</span></p><button type="button" class="play" data-play hidden>{play}</button><p class="jump"><a href="#found">{jump}</a></p></div>
+      <div class="words"><p class="say"><span>{intro}</span></p><button type="button" class="play" data-motion-set="on">{play}</button><p class="jump"><a href="#found">{jump}</a><button type="button" data-motion-set="off">{stop}</button></p></div>
     </div>
     <ol>
       {factors.map((f, i) => (
@@ -72,16 +73,21 @@ const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id
   import { calm } from '../islands/gl';
   const root = document.querySelector<HTMLElement>('[data-valley]');
   const canvas = root?.querySelector('canvas');
-  if (root && canvas && calm()) {
-    // Battery savers ask for stillness on the visitor's behalf. They can have the film back.
-    const play = root.querySelector<HTMLButtonElement>('[data-play]')!;
-    play.hidden = false;
-    play.addEventListener('click', () => {
-      localStorage.setItem('motion', 'on');
-      history.replaceState(null, '', '#score');
+  // Film or photographs: the choice is kept, and the page comes back to the same place.
+  root?.querySelectorAll<HTMLElement>('[data-motion-set]').forEach((b) =>
+    b.addEventListener('click', () => {
+      localStorage.setItem('motion', b.dataset.motionSet!);
+      sessionStorage.setItem('back', '1');
       location.reload();
-    });
-  } else if (root && canvas) {
+    }),
+  );
+  if (root && sessionStorage.getItem('back')) {
+    sessionStorage.removeItem('back');
+    history.scrollRestoration = 'manual';
+    root.scrollIntoView();
+  }
+  if (root && canvas && !calm()) {
+    const pin = root.querySelector<HTMLElement>('.pin')!;
     new IntersectionObserver(
       ([e], io) => {
         if (!e?.isIntersecting) return;
@@ -89,9 +95,9 @@ const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id
         import('../islands/valley')
           .then((m) => m.start(root, canvas))
           .catch((e) => {
+            // The photographs go on following the scroll, so the page keeps its length under the finger.
             root.dataset.why = String(e);
             console.info('Valley not started:', e);
-            root.classList.add('still');
           });
       },
       { rootMargin: '500% 0px' },
@@ -101,18 +107,18 @@ const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id
     const wait = () => {
       if (root.classList.contains('live') || root.classList.contains('still')) return removeEventListener('scroll', wait);
       const r = root.getBoundingClientRect();
-      const at = Math.round(Math.min(Math.max(-r.top / (r.height - innerHeight), 0), 1) * (stops.length - 1));
+      const at = Math.round(Math.min(Math.max(-r.top / (r.height - pin.offsetHeight), 0), 1) * (stops.length - 1));
       stops.forEach((s, i) => s.classList.toggle('on', i === at));
     };
     addEventListener('scroll', wait, { passive: true });
     const go = (i: number) => {
       const top = root.getBoundingClientRect().top + scrollY;
-      scrollTo({ top: top + ((root.offsetHeight - innerHeight) * i) / 7 });
+      scrollTo({ top: top + ((root.offsetHeight - pin.offsetHeight) * i) / 7 });
     };
-    // Tabbing to a source takes you to the question it belongs to.
+    // Tabbing to a source takes you to the question it belongs to. A finger never does.
     root.querySelectorAll<HTMLElement>('[data-stop]').forEach((s, i) =>
-      s.addEventListener('focusin', () => {
-        if (!s.classList.contains('on') && !root.classList.contains('still')) go(i);
+      s.addEventListener('focusin', (e) => {
+        if ((e.target as Element).matches(':focus-visible') && !s.classList.contains('on') && !root.classList.contains('still')) go(i);
       }),
     );
     root.querySelectorAll<HTMLElement>('[data-mark]').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.mark))));
@@ -121,6 +127,8 @@ const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id
 
 <style>
   .valley {
+    /* What a phone's address bar covers while it is out. The scene fills it, the words stay above it. */
+    --chin: calc(100lvh - 100svh);
     position: relative;
     background: var(--night);
     color: #fff;
@@ -162,11 +170,20 @@ const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id
     color: var(--ink);
     font: inherit;
   }
-  .play[hidden] {
+  .valley:not(.still) .play,
+  .still .jump button {
     display: none;
   }
   .jump {
-    margin-top: var(--s-16);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-24);
+    margin-top: var(--s-8);
+  }
+  .jump > * {
+    min-height: var(--target);
+    display: flex;
+    align-items: center;
   }
 
   /* Stills: six photographs of the same valley, one to a screen */
@@ -234,13 +251,13 @@ const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id
   /* The flight */
   @media (scripting: enabled) {
     .valley:not(.still) {
-      height: calc(100svh * 11.5);
+      height: calc(1050svh + 100lvh);
     }
     .valley:not(.still) .pin {
       display: block;
       position: sticky;
       top: 0;
-      height: 100svh;
+      height: 100lvh;
       overflow: hidden;
     }
     canvas {
@@ -367,8 +384,8 @@ const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id
     .valley:not(.still) .stops {
       position: sticky;
       top: 0;
-      height: 100svh;
-      margin-top: -100svh;
+      height: 100lvh;
+      margin-top: -100lvh;
       pointer-events: none;
     }
     .valley:not(.still) .stop {
@@ -376,7 +393,7 @@ const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id
       inset: auto 0 0;
       display: block;
       min-height: 0;
-      padding: 0 calc(var(--margin) + 4rem) max(var(--s-48), env(safe-area-inset-bottom)) var(--margin);
+      padding: 0 calc(var(--margin) + 4rem) calc(max(var(--s-48), env(safe-area-inset-bottom)) + var(--chin)) var(--margin);
       opacity: 0;
       transition: opacity var(--d-2);
     }
@@ -428,7 +445,7 @@ const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id
     @media (max-height: 30rem) and (min-aspect-ratio: 1/1) {
       .valley:not(.still) .stop {
         max-width: 46vw;
-        padding: 0 0 var(--s-16) max(var(--margin), env(safe-area-inset-left));
+        padding: 0 0 calc(var(--s-16) + var(--chin)) max(var(--margin), env(safe-area-inset-left));
       }
       .pin::after {
         width: 100%;
@@ -451,6 +468,10 @@ const pins = ['trishuli', 'upper-trishuli-3a', 'chilime', 'rasuwagadhi'].map((id
       }
     }
     @media (max-aspect-ratio: 1/1) {
+      /* About one swipe to a question */
+      .valley:not(.still) {
+        height: calc(7 * 92svh + 100lvh);
+      }
       .pin::after {
         width: 100%;
         height: 72%;

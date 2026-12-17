@@ -26,6 +26,7 @@ score:
   ground: This is the real valley, photographed from space on 21 October 2025, at its true height. The lake, the lines, the flood, the shaking and the snow are drawn to show each question. They are not measurements.
   jump: Skip the valley
   play: Play it in 3D
+  stop: Show photos instead
   factors:
     - name: Curtailed energy
       text: How much the plant could generate but is told not to, and in which months.

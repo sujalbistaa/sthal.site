@@ -579,7 +579,7 @@ export async function report(section: HTMLElement, canvas: HTMLCanvasElement, d:
       void size();
     }
     time += dt;
-    scroll += (at() - scroll) * (first ? 1 : 1 - Math.exp(-dt * 10));
+    scroll += (at() - scroll) * (first ? 1 : 1 - Math.exp(-Math.min(gap / 1000, 0.1) * (small ? 16 : 10)));
     first = false;
     // Only the light moves while nobody scrolls. Half the frames are plenty, and kinder to the battery.
     if (!q && Math.abs(at() - scroll) < 2e-5 && (rest = !rest)) return;

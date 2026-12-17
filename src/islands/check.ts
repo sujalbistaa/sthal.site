@@ -7,7 +7,7 @@ export function check() {
     navigator.userAgent,
     `screen ${innerWidth}x${innerHeight} at ${devicePixelRatio}`,
     `asks for less motion: ${matchMedia('(prefers-reduced-motion: reduce)').matches}`,
-    `motion turned back on: ${document.documentElement.dataset.motion === 'on'}`,
+    `visitor chose photographs: ${document.documentElement.dataset.motion === 'off'}`,
     `network ${net?.effectiveType ?? 'unknown'}, data saver ${net?.saveData ?? 'unknown'}`,
     `webgl2 ${!!gl}, ${gl ? gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : ''}`,
     `float ${!!gl?.getExtension('EXT_color_buffer_float')}, half ${!!gl?.getExtension('EXT_color_buffer_half_float')}, samples ${gl ? [...((gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES) as Int32Array | null) ?? [])] : ''}, texture ${gl?.getParameter(gl.MAX_TEXTURE_SIZE)}`,

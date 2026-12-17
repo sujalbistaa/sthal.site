@@ -126,7 +126,11 @@ const [before, after] = result.split('{n}') as [string, string];
   input {
     grid-area: 1 / 1;
   }
+  .dial :global(.river) {
+    pointer-events: none;
+  }
   input {
+    position: relative;
     appearance: none;
     width: 100%;
     height: 100%;
@@ -148,6 +152,16 @@ const [before, after] = result.split('{n}') as [string, string];
     border: 0;
     border-radius: 50%;
     background: var(--accent);
+  }
+
+  @media (pointer: coarse) {
+    input::-webkit-slider-thumb {
+      box-sizing: border-box;
+      width: var(--target);
+      height: var(--target);
+      border: 6px solid transparent;
+      background-clip: padding-box;
+    }
   }
 
   .wall {

@@ -73,7 +73,7 @@ const data = {
   .monsoon {
     --step: 70svh;
     position: relative;
-    height: calc(11 * var(--step) + 100svh);
+    height: calc(11 * var(--step) + 100lvh);
     background: var(--ink);
     color: var(--paper);
   }
@@ -83,12 +83,12 @@ const data = {
   .pin {
     position: sticky;
     top: 0;
-    height: 100svh;
+    height: 100lvh;
     overflow: hidden;
     display: grid;
     grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr);
     gap: var(--s-16);
-    padding: var(--s-32) var(--margin) max(var(--s-24), env(safe-area-inset-bottom));
+    padding: var(--s-32) var(--margin) calc(max(var(--s-24), env(safe-area-inset-bottom)) + 100lvh - 100svh);
   }
   canvas {
     position: absolute;
@@ -201,9 +201,14 @@ const data = {
     height: calc(var(--step) / 2);
   }
   .steps i:last-child {
-    height: calc(var(--step) / 2 + 100svh);
+    height: calc(var(--step) / 2 + 100lvh);
   }
 
+  @media (max-width: 47.99rem) {
+    .monsoon {
+      --step: 50svh;
+    }
+  }
   @media (min-width: 64rem) {
     .pin {
       display: block;

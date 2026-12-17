@@ -95,9 +95,10 @@ const cited = [...new Set(risks.flatMap((r) => r.from))];
   const root = document.querySelector<HTMLElement>('[data-report]');
   const canvas = root?.querySelector('canvas');
   if (root && canvas) {
+    const pin = root.querySelector<HTMLElement>('.pin')!;
     const at = () => {
       const r = root.getBoundingClientRect();
-      return Math.min(Math.max(-r.top / Math.max(r.height - innerHeight, 1), 0), 1);
+      return Math.min(Math.max(-r.top / Math.max(r.height - pin.offsetHeight, 1), 0), 1);
     };
     stage(root, async () => (await import('../islands/report')).report(root, canvas, JSON.parse(root.dataset.report!) as Copy, at), calm() ? 'all' : '(max-height: 30rem)');
   }
@@ -105,19 +106,20 @@ const cited = [...new Set(risks.flatMap((r) => r.from))];
 
 <style>
   .report {
-    height: 520svh;
+    --chin: calc(100lvh - 100svh);
+    height: calc(420svh + 100lvh);
     background: var(--stone);
     color: var(--ink);
   }
   .pin {
     position: sticky;
     top: 0;
-    height: 100svh;
+    height: 100lvh;
     overflow: hidden;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
     gap: var(--s-12);
-    padding: var(--s-24) var(--edge) max(var(--s-12), env(safe-area-inset-bottom));
+    padding: var(--s-24) var(--edge) calc(max(var(--s-12), env(safe-area-inset-bottom)) + var(--chin));
   }
   canvas {
     position: absolute;
@@ -164,9 +166,12 @@ const cited = [...new Set(risks.flatMap((r) => r.from))];
     display: block;
   }
   @media (max-width: 63.99rem) {
+    .report {
+      height: calc(300svh + 100lvh);
+    }
     .pin {
       top: min(0px, 100svh - 46rem);
-      min-height: 46rem;
+      min-height: calc(46rem + var(--chin));
     }
     /* A photograph of the report, until the report itself is on the table */
     .hold {

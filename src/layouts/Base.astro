@@ -18,7 +18,7 @@ const og = Astro.site ? new URL('/images/og.png', Astro.site).href : '/images/og
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <script is:inline>try { if (localStorage.motion === 'on') document.documentElement.dataset.motion = 'on' } catch {}</script>
+    <script is:inline>try { if (localStorage.motion === 'off') document.documentElement.dataset.motion = 'off' } catch {}</script>
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}

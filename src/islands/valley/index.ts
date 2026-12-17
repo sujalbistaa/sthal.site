@@ -493,13 +493,13 @@ export async function start(root: HTMLElement, canvas: HTMLCanvasElement) {
   });
   const progress = () => {
     const r = root.getBoundingClientRect();
-    return clamp(-r.top / (r.height - innerHeight)) * last;
+    return clamp(-r.top / (r.height - canvas.clientHeight)) * last;
   };
-  /** Lingers at each stop without ever quite standing still. */
+  /** Lingers at each stop without ever quite standing still. Longer on a phone, where a swipe can end anywhere. */
   const dwell = (x: number) => {
     const i = Math.min(Math.floor(x), last - 1);
     const f = x - i;
-    return i + clamp(0.94 * smooth(0.16, 0.94, f) + 0.06 * f);
+    return i + clamp(0.94 * (slim ? smooth(0.24, 0.82, f) : smooth(0.16, 0.94, f)) + 0.06 * f);
   };
   const spline = (pick: (i: number) => V3, t: number): V3 => {
     if (!last) return pick(0);
@@ -521,6 +521,30 @@ export async function start(root: HTMLElement, canvas: HTMLCanvasElement) {
     return o as unknown as Light;
   };
 
+  /**
+   * A swipe can end halfway between two questions. On a phone the flight then finishes on its own,
+   * the way it was going, and waits there until the scroll catches up or turns back.
+   */
+  let held = -1;
+  let heldFrom = 0;
+  let lastGoal = 0;
+  let way = 1;
+  let idle = 0;
+  const finish = (goal: number, dt: number) => {
+    const by = goal - lastGoal;
+    lastGoal = goal;
+    if (Math.abs(by) > 1e-4) {
+      way = Math.sign(by);
+      idle = 0;
+    } else idle += dt;
+    if (held >= 0 && ((goal - held) * Math.sign(held - heldFrom) >= 0 || (goal - heldFrom) * Math.sign(held - heldFrom) < -0.04)) held = -1;
+    if (held < 0 && idle > 0.16 && Math.abs(goal - Math.round(goal)) > 0.3) {
+      held = way > 0 ? Math.ceil(goal) : Math.floor(goal);
+      heldFrom = goal;
+    }
+    return held < 0 ? goal : held;
+  };
+
   let pastView: M4 | null = null;
   let frameNo = 0;
   let floodAt = 0;
@@ -528,8 +552,8 @@ export async function start(root: HTMLElement, canvas: HTMLCanvasElement) {
   function draw(now: number, dt: number) {
     if (!screen) return;
     const S = screen;
-    const goal = tune.p ?? progress();
-    p = p < 0 || tune.p !== null ? goal : clamp(mix(p, goal, 1 - Math.exp(-dt * 6)), 0, last);
+    const goal = tune.p ?? (slim ? finish(progress(), dt) : progress());
+    p = p < 0 || tune.p !== null ? goal : clamp(mix(p, goal, 1 - Math.exp(-dt * (slim && held < 0 ? 14 : 6))), 0, last);
     const at = Math.round(p);
     if (at !== shown) {
       shown = at;
@@ -538,7 +562,7 @@ export async function start(root: HTMLElement, canvas: HTMLCanvasElement) {
       marks.forEach((m, i) => (i + 1 === at ? m.setAttribute('aria-current', 'step') : m.removeAttribute('aria-current')));
       root.dataset.at = String(at);
     }
-    const moving = Math.abs(p - at) > 0.24;
+    const moving = Math.abs(p - at) > (slim ? 0.36 : 0.24);
     root.classList.toggle('moving', moving);
     const t = (now / 1000) % 3600;
     const since = tune.since ?? (now - entered) / 1000;
@@ -546,7 +570,7 @@ export async function start(root: HTMLElement, canvas: HTMLCanvasElement) {
     sx = mix(sx, mx, 1 - Math.exp(-dt * 2.5));
     sy = mix(sy, my, 1 - Math.exp(-dt * 2.5));
     /** 1 at a stop, 0 halfway to its neighbours. */
-    const near = (k: number) => 1 - smooth(0.16, 0.5, Math.abs(p - k));
+    const near = (k: number) => 1 - smooth(slim ? 0.3 : 0.16, 0.5, Math.abs(p - k));
 
     /* Light */
     const i = Math.min(Math.floor(here), Math.max(last - 1, 0));

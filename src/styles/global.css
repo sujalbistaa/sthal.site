@@ -69,6 +69,22 @@ body {
 }
 main {
   flex: 1;
+  overflow-x: clip;
+}
+/* On a touch screen only the knob of a slider answers, so swiping past one scrolls the page. */
+input[type='range'] {
+  touch-action: pan-y;
+}
+@media (pointer: coarse) {
+  input[type='range'] {
+    pointer-events: none;
+  }
+  input[type='range']::-webkit-slider-thumb {
+    pointer-events: auto;
+  }
+  input[type='range']::-moz-range-thumb {
+    pointer-events: auto;
+  }
 }
 h1,
 h2,

@@ -144,6 +144,8 @@ const share = p.monthly_output_mw.map((m) => +(m / p.capacity_mw).toFixed(4));
       say();
     });
     line.addEventListener('pointerdown', (e) => {
+      // A finger anywhere but on the label is scrolling the page.
+      if (e.pointerType === 'touch' && !(e.target as Element).closest('.tag')) return;
       line.setPointerCapture(e.pointerId);
       const box = chart.getBoundingClientRect();
       const move = (m: PointerEvent) => set(((box.bottom - m.clientY) / box.height) * TOP);
@@ -240,6 +242,17 @@ const share = p.monthly_output_mw.map((m) => +(m / p.capacity_mw).toFixed(4));
     border-radius: 50%;
     background: var(--ink);
   }
+  /* The same knob with a finger's worth of room around it */
+  @media (pointer: coarse) {
+    input::-webkit-slider-thumb {
+      box-sizing: border-box;
+      width: var(--target);
+      height: var(--target);
+      margin: calc(1px - var(--target) / 2) 0 0;
+      border: 10px solid transparent;
+      background-clip: padding-box;
+    }
+  }
   .key {
     font-size: var(--t-small);
     line-height: 1.5;
@@ -308,7 +321,7 @@ const share = p.monthly_output_mw.map((m) => +(m / p.capacity_mw).toFixed(4));
     height: var(--target);
     margin-bottom: calc(var(--target) / -2);
     cursor: ns-resize;
-    touch-action: none;
+    touch-action: pan-y;
     user-select: none;
   }
   .line::before {
@@ -319,6 +332,7 @@ const share = p.monthly_output_mw.map((m) => +(m / p.capacity_mw).toFixed(4));
     background: var(--ink);
   }
   .tag {
+    touch-action: none;
     position: absolute;
     top: 50%;
     left: 54.2%;
